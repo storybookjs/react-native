@@ -52,7 +52,7 @@ The built-in controls need no extra native modules, so they work in Expo Go, on 
 | Control                              | Optional package                         | With it                                                                     | Without it                                                                                          |
 | ------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `date`                               | `@react-native-community/datetimepicker` | Native date and time pickers: a dialog on Android and a bottom sheet on iOS | A JavaScript wheel picker in a bottom sheet, for the date (month, day, year) and the time (24 hour) |
-| `range`, `number` with `range: true` | `@react-native-community/slider`         | The native slider                                                           | A JavaScript slider                                                                                 |
+| `range`, `number` with `range: true` | `@react-native-community/slider`         | The native slider                                                           | A JavaScript slider (the browser's range input on web)                                              |
 
 To use the native versions, install the packages and rebuild your app:
 

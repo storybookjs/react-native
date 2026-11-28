@@ -28,7 +28,7 @@ argTypes: {
 
 ### range
 
-Dedicated slider control. Uses `@react-native-community/slider` when it's installed and linked, otherwise a JavaScript slider.
+Dedicated slider control. Uses `@react-native-community/slider` when it's installed and linked, otherwise a JavaScript slider (on web, a native `<input type="range">`).
 
 ```tsx
 argTypes: {

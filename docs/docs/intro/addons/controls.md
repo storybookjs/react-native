@@ -389,7 +389,7 @@ export const Interactive: Story = {
 - **Color picker**: Modal-based interface with triangle and holo color pickers
 - **Date picker**: Separate date and time pickers (native with `@react-native-community/datetimepicker`, a JavaScript wheel picker without it)
 - **Select**: Modal-based selection interface
-- **Range**: Native slider with `@react-native-community/slider`, a JavaScript slider without it
+- **Range**: Native slider with `@react-native-community/slider`, a JavaScript slider without it (the browser's range input on web)
 
 ### Web (React Native Web)
 
