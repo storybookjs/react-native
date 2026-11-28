@@ -61,3 +61,18 @@ test('the @storybook/addon-ondevice-controls stub leaves exactly one Controls pa
   expect(stubWarnings).toHaveLength(1);
   expect(stubWarnings[0][0]).toContain('@storybook/addon-ondevice-controls is no longer needed');
 });
+
+test('registers the built-in panels in the order Controls, Actions, Backgrounds', () => {
+  const builtIns = [ADDON_ID, 'storybook/actions', 'storybook-addon-background'];
+  // Earlier tests already registered some of them; start from none.
+  builtIns.forEach((id) => delete store.loaders[id]);
+
+  globalThis.FEATURES = {};
+  startStorybook();
+
+  const registered = addons.experimental_getRegisteredAddons();
+  const order = builtIns.map((id) => registered.indexOf(id));
+
+  expect(order.every((index) => index !== -1)).toBe(true);
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+});
