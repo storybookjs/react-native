@@ -258,7 +258,7 @@ export default {
 };
 ```
 
-**Optional dependency:** with `@react-native-community/datetimepicker` installed and linked you get the native date and time pickers. Without it the date and time are edited in text inputs (`YYYY-MM-DD` and `HH:mm`).
+**Optional dependency:** with `@react-native-community/datetimepicker` installed and linked you get the native date and time pickers. Without it the date and time are picked with a JavaScript wheel picker in a bottom sheet.
 
 ### Complex Data Controls
 
@@ -387,7 +387,7 @@ export const Interactive: Story = {
 ### Mobile (React Native)
 
 - **Color picker**: Modal-based interface with triangle and holo color pickers
-- **Date picker**: Separate date and time pickers (native with `@react-native-community/datetimepicker`, text inputs without it)
+- **Date picker**: Separate date and time pickers (native with `@react-native-community/datetimepicker`, a JavaScript wheel picker without it)
 - **Select**: Modal-based selection interface
 - **Range**: Native slider with `@react-native-community/slider`, a JavaScript slider without it
 
@@ -481,7 +481,7 @@ npm install @react-native-community/slider @react-native-community/datetimepicke
 
 ### Date Picker Issues
 
-- For native pickers, install `@react-native-community/datetimepicker` and rebuild the app. Without it (or before a rebuild) you get the text inputs, and a development warning if it's installed but not linked
+- For native pickers, install `@react-native-community/datetimepicker` and rebuild the app. Without it (or before a rebuild) you get the JavaScript wheel picker, and a development warning if it's installed but not linked
 - Ensure proper date value formatting in args
 
 ### Slider Not Working

@@ -4,16 +4,8 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { DateTimePickerModal, type PickerMode } from '../components/DateTimePickerModal';
 import { getDateTimePicker, type DateTimePickerModule } from '../optionalNativeModules';
-import { Input, inputStyle } from './common';
-import {
-  formatDateInput,
-  formatDateLabel,
-  formatDateTimeLocal,
-  formatTimeInput,
-  parseDateInput,
-  parseTimeInput,
-  toValidDate,
-} from './dateUtils';
+import { inputStyle } from './common';
+import { formatDateLabel, formatDateTimeLocal, formatTimeInput, toValidDate } from './dateUtils';
 
 export interface DateProps {
   arg: {
@@ -34,13 +26,17 @@ const Label = styled.Text(({ theme }) => ({
 
 type ControlProps = { name: string; date: Date; onChange: (value: Date) => void };
 
-/** Uses @react-native-community/datetimepicker: a dialog on Android and a modal sheet on iOS. */
-const NativeDateTime = ({
+/**
+ * Date and time buttons that open a picker. With `@react-native-community/datetimepicker` installed
+ * and linked that's the native dialog on Android and the native spinner in a sheet on iOS;
+ * otherwise it's a JavaScript wheel picker in the same sheet.
+ */
+const DateTimeButtons = ({
   name,
   date,
   onChange,
   picker,
-}: ControlProps & { picker: DateTimePickerModule }) => {
+}: ControlProps & { picker: DateTimePickerModule | null }) => {
   // The mode is kept after the sheet closes so it doesn't switch pickers while fading out.
   const [mode, setMode] = useState<PickerMode>('date');
   const [visible, setVisible] = useState(false);
@@ -50,7 +46,7 @@ const NativeDateTime = ({
   const timeLabel = formatTimeInput(date);
 
   const open = (nextMode: PickerMode) => {
-    if (Platform.OS === 'android') {
+    if (picker && Platform.OS === 'android') {
       // A second tap while the dialog is opening would otherwise stack a second dialog.
       if (androidDialogOpen.current) return;
       androidDialogOpen.current = true;
@@ -99,9 +95,9 @@ const NativeDateTime = ({
         </Touchable>
       </View>
 
-      {Platform.OS !== 'android' && (
+      {!(picker && Platform.OS === 'android') && (
         <DateTimePickerModal
-          Picker={picker.default}
+          Picker={picker?.default ?? null}
           date={date}
           mode={mode}
           visible={visible}
@@ -112,100 +108,6 @@ const NativeDateTime = ({
           onCancel={() => setVisible(false)}
         />
       )}
-    </View>
-  );
-};
-
-const FallbackField = ({
-  testID,
-  value,
-  placeholder,
-  parse,
-  onChange,
-  style,
-}: {
-  testID: string;
-  value: string;
-  placeholder: string;
-  parse: (text: string) => Date | null;
-  onChange: (value: Date) => void;
-  style?: any;
-}) => {
-  // Uncontrolled like the other text controls; the typed text is only read on commit.
-  const text = useRef(value);
-  // The text this field last applied. Submitting also blurs the input, and both commit; without
-  // this the blur would apply the same value a second time.
-  const committedText = useRef(value);
-  const [focused, setFocused] = useState(false);
-  const [hasError, setHasError] = useState(false);
-
-  const commit = () => {
-    const parsed = parse(text.current);
-    setHasError(parsed === null);
-    if (!parsed || text.current === committedText.current) return;
-    committedText.current = text.current;
-    onChange(parsed);
-  };
-
-  return (
-    <Input
-      testID={testID}
-      defaultValue={value}
-      placeholder={placeholder}
-      onChangeText={(next) => {
-        text.current = next;
-        if (hasError && parse(next)) setHasError(false);
-      }}
-      onFocus={() => setFocused(true)}
-      onBlur={() => {
-        setFocused(false);
-        commit();
-      }}
-      onSubmitEditing={commit}
-      autoCapitalize="none"
-      autoCorrect={false}
-      keyboardType="numbers-and-punctuation"
-      returnKeyType="done"
-      underlineColorAndroid="transparent"
-      focused={focused}
-      hasError={hasError}
-      style={[styles.fallbackField, style]}
-    />
-  );
-};
-
-/**
- * Text inputs for the date (YYYY-MM-DD) and time (HH:mm), used when the native date picker isn't
- * installed or linked. A value is applied on blur or submit, and an invalid one shows an error
- * border.
- */
-const FallbackDateTime = ({ name, date, onChange }: ControlProps) => {
-  const dateValue = formatDateInput(date);
-  const timeValue = formatTimeInput(date);
-  const commit = (next: Date) => {
-    if (next.valueOf() !== date.valueOf()) onChange(next);
-  };
-
-  return (
-    <View testID={name} style={styles.row}>
-      {/* Keyed by the arg so a new value (an edit or a reset) replaces what was typed. */}
-      <FallbackField
-        key={`date-${dateValue}`}
-        testID={`${name}-date`}
-        value={dateValue}
-        placeholder="YYYY-MM-DD"
-        parse={(text) => parseDateInput(text, date)}
-        onChange={commit}
-      />
-      <FallbackField
-        key={`time-${timeValue}`}
-        testID={`${name}-time`}
-        value={timeValue}
-        placeholder="HH:mm"
-        parse={(text) => parseTimeInput(text, date)}
-        onChange={commit}
-        style={styles.timeField}
-      />
     </View>
   );
 };
@@ -233,13 +135,9 @@ const DateType = ({ onChange, arg: { name, value } }: DateProps) => {
     );
   }
 
-  const picker = getDateTimePicker();
-
-  if (picker) {
-    return <NativeDateTime name={name} date={date} onChange={onChange} picker={picker} />;
-  }
-
-  return <FallbackDateTime name={name} date={date} onChange={onChange} />;
+  return (
+    <DateTimeButtons name={name} date={date} onChange={onChange} picker={getDateTimePicker()} />
+  );
 };
 
 const styles = StyleSheet.create({
@@ -247,7 +145,6 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   row: { flexDirection: 'row' },
-  fallbackField: { minWidth: 72 },
 });
 
 DateType.serialize = (value) => String(value);

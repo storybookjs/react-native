@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { DateTimePickerModule } from '../optionalNativeModules';
+import { WheelDateTimePicker } from './WheelPicker';
 
 export type PickerMode = 'date' | 'time';
 
@@ -45,8 +46,9 @@ const ButtonText = styled.Text<{ primary?: boolean }>(({ theme, primary }) => ({
 }));
 
 /**
- * A bottom sheet around the native iOS date/time picker, with Cancel and Confirm buttons, in place
- * of react-native-modal-datetime-picker. Like that package it:
+ * A bottom sheet around a date/time picker, with Cancel and Confirm buttons, in place of
+ * react-native-modal-datetime-picker. It shows the native iOS spinner when `Picker` is given, and
+ * otherwise a JavaScript wheel picker that looks like it. Like that package it:
  *
  * - takes the value when it opens, so a change to the arg while it's open doesn't reset what's been
  *   picked, and opening it again shows the current value;
@@ -65,7 +67,8 @@ export const DateTimePickerModal = ({
   onConfirm,
   onCancel,
 }: {
-  Picker: DateTimePickerModule['default'];
+  /** The native picker, or null for the JavaScript wheel picker. */
+  Picker: DateTimePickerModule['default'] | null;
   date: Date;
   mode: PickerMode;
   visible: boolean;
@@ -133,18 +136,22 @@ export const DateTimePickerModal = ({
           accessibilityViewIsModal
           style={{ paddingBottom: Math.max(insets?.bottom ?? 0, 8) + 8 }}
         >
-          <Picker
-            testID="storybook-date-time-picker"
-            value={pending}
-            mode={mode}
-            display="spinner"
-            themeVariant={theme.base === 'dark' ? 'dark' : 'light'}
-            textColor={theme.color.defaultText}
-            accentColor={theme.color.secondary}
-            onChange={(_event, picked) => {
-              if (picked) setPending(picked);
-            }}
-          />
+          {Picker ? (
+            <Picker
+              testID="storybook-date-time-picker"
+              value={pending}
+              mode={mode}
+              display="spinner"
+              themeVariant={theme.base === 'dark' ? 'dark' : 'light'}
+              textColor={theme.color.defaultText}
+              accentColor={theme.color.secondary}
+              onChange={(_event, picked) => {
+                if (picked) setPending(picked);
+              }}
+            />
+          ) : (
+            <WheelDateTimePicker value={pending} mode={mode} onChange={setPending} />
+          )}
           <View style={styles.buttons}>
             <TouchableOpacity
               testID="storybook-date-time-picker-cancel"

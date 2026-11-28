@@ -251,7 +251,7 @@ If you leave it in place, nothing breaks: `@storybook/addon-ondevice-controls` v
 `@react-native-community/datetimepicker` and `@react-native-community/slider` are now **optional**:
 
 - Install and link them (rebuild the app) if you want the native date/time pickers and the native slider.
-- Without them, or in Expo Go, on tvOS/macOS or before a rebuild, the `date` control uses `YYYY-MM-DD` and `HH:mm` text inputs and range controls use a JavaScript slider. A package that's installed but not linked falls back too, with a warning in development.
+- Without them, or in Expo Go, on tvOS/macOS or before a rebuild, the `date` control uses a JavaScript wheel picker (month, day and year, or hours and minutes) in the same bottom sheet and range controls use a JavaScript slider. A package that's installed but not linked falls back too, with a warning in development.
 - `react-native-modal-datetime-picker` is no longer used; uninstall it if nothing else needs it.
 
 To turn the built-in panel off, set the feature flag to `false`:

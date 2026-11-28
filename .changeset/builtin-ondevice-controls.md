@@ -6,7 +6,7 @@ The Controls panel is now built into `@storybook/react-native` and on by default
 
 The native modules are now optional, so controls work with no extra native installs (Expo Go, tvOS, macOS, the old architecture, or before you rebuild):
 
-- `date` uses `@react-native-community/datetimepicker` when it's installed and linked (a dialog on Android, a bottom sheet on iOS) and otherwise falls back to validated `YYYY-MM-DD` and `HH:mm` text inputs. Web keeps the `datetime-local` input. `react-native-modal-datetime-picker` is no longer used.
+- `date` uses `@react-native-community/datetimepicker` when it's installed and linked (a dialog on Android, a bottom sheet on iOS) and otherwise falls back to a JavaScript wheel picker (month, day and year, or hours and minutes) in the same bottom sheet. Web keeps the `datetime-local` input. `react-native-modal-datetime-picker` is no longer used.
 - `range` uses `@react-native-community/slider` when it's installed and linked, and otherwise the JavaScript slider.
 
 Storybook checks that each module's native side is available before using it, and warns in development when a package is installed but not linked.

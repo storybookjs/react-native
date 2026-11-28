@@ -49,10 +49,10 @@ See the [migration guide](https://github.com/storybookjs/react-native/blob/next/
 
 The built-in controls need no extra native modules, so they work in Expo Go, on tvOS and macOS, on the old architecture, and before you've rebuilt your app. Two controls use a native module when it's installed and linked into your app, and fall back to a JavaScript control when it isn't:
 
-| Control                              | Optional package                         | With it                                                                     | Without it                                                                  |
-| ------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `date`                               | `@react-native-community/datetimepicker` | Native date and time pickers: a dialog on Android and a bottom sheet on iOS | Text inputs for the date (`YYYY-MM-DD`) and time (`HH:mm`), with validation |
-| `range`, `number` with `range: true` | `@react-native-community/slider`         | The native slider                                                           | A JavaScript slider                                                         |
+| Control                              | Optional package                         | With it                                                                     | Without it                                                                                          |
+| ------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `date`                               | `@react-native-community/datetimepicker` | Native date and time pickers: a dialog on Android and a bottom sheet on iOS | A JavaScript wheel picker in a bottom sheet, for the date (month, day, year) and the time (24 hour) |
+| `range`, `number` with `range: true` | `@react-native-community/slider`         | The native slider                                                           | A JavaScript slider                                                                                 |
 
 To use the native versions, install the packages and rebuild your app:
 
@@ -67,8 +67,8 @@ On web (React Native Web) the date control is an `<input type="datetime-local">`
 
 `@gorhom/bottom-sheet` is optional too: when it's installed, text inputs inside the full UI's bottom sheet use its keyboard-aware input.
 
-### Using the JavaScript date inputs
+### Using the JavaScript date picker
 
-Type a date as `YYYY-MM-DD` and a time as `HH:mm` (24 hour). The value is applied when the input loses focus or you press return. An invalid value, like `2024-02-30` or `25:00`, gets a red border and the arg keeps its previous value.
+The date and time buttons open a bottom sheet with scrolling wheels, like the iOS spinner: month, day and year for the date, and hours and minutes (24 hour) for the time. The picked value is applied when you press Confirm; Cancel, tapping the backdrop or the Android back button discard it. If the day doesn't exist in the month you pick, the month's last day is used.
 
 For the full list of control types and `argTypes` options, see the [Controls guide](../addons/controls.md).

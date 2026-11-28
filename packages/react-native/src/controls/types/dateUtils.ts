@@ -25,35 +25,3 @@ export function formatDateLabel(date: Date): string {
 export function formatDateTimeLocal(date: Date): string {
   return `${formatDateInput(date)}T${formatTimeInput(date)}`;
 }
-
-/**
- * Applies a `YYYY-MM-DD` string to `base`, keeping its time. Returns null when the text isn't a
- * real calendar date (e.g. 2024-02-30).
- */
-export function parseDateInput(text: string, base: Date): Date | null {
-  const match = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/.exec(text);
-  if (!match) return null;
-
-  const [year, month, day] = match.slice(1).map(Number);
-  const next = new Date(base.valueOf());
-  next.setFullYear(year, month - 1, day);
-
-  if (next.getFullYear() !== year || next.getMonth() !== month - 1 || next.getDate() !== day) {
-    return null;
-  }
-
-  return next;
-}
-
-/** Applies an `HH:mm` (24 hour) string to `base`, keeping its date. Returns null when invalid. */
-export function parseTimeInput(text: string, base: Date): Date | null {
-  const match = /^\s*(\d{1,2}):(\d{2})\s*$/.exec(text);
-  if (!match) return null;
-
-  const [hours, minutes] = match.slice(1).map(Number);
-  if (hours > 23 || minutes > 59) return null;
-
-  const next = new Date(base.valueOf());
-  next.setHours(hours, minutes);
-  return next;
-}

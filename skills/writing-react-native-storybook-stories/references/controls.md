@@ -125,7 +125,7 @@ argTypes: {
 
 ### date
 
-Date/time picker. Uses `@react-native-community/datetimepicker` when it's installed and linked; otherwise `YYYY-MM-DD` / `HH:mm` text inputs.
+Date/time picker. Uses `@react-native-community/datetimepicker` when it's installed and linked; otherwise a JavaScript wheel picker in a bottom sheet.
 
 ```tsx
 argTypes: {
