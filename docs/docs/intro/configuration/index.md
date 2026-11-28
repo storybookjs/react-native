@@ -35,7 +35,7 @@ const main: StorybookConfig = {
     },
   ],
 
-  deviceAddons: ['@storybook/addon-ondevice-controls', '@storybook/addon-ondevice-notes'],
+  deviceAddons: ['@storybook/addon-ondevice-notes'],
 
   // story sorting configuration
   storySorts: [
@@ -231,6 +231,10 @@ The built-in, globals-based Backgrounds panel with full-screen support, enabled 
 ### [Actions](./actions.md)
 
 The Actions panel built into `@storybook/react-native`, available now behind a feature flag.
+
+### [Controls](./controls.md)
+
+The Controls panel is built into `@storybook/react-native` and on by default, with an optional native date picker and slider.
 
 ### [WebSocket Configuration](./websocket-configuration.md)
 
