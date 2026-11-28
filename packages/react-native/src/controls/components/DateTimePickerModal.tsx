@@ -1,5 +1,5 @@
 import { styled, useTheme } from '@storybook/react-native-theming';
-import { useContext, useEffect, useState, type ComponentType } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -114,8 +114,6 @@ export const DateTimePickerModal = ({
     return () => timing.stop();
   }, [animation, modalVisible, visible]);
 
-  const NativePicker = Picker as ComponentType<any>;
-
   return (
     <Modal
       transparent
@@ -135,7 +133,7 @@ export const DateTimePickerModal = ({
           accessibilityViewIsModal
           style={{ paddingBottom: Math.max(insets?.bottom ?? 0, 8) + 8 }}
         >
-          <NativePicker
+          <Picker
             testID="storybook-date-time-picker"
             value={pending}
             mode={mode}
@@ -143,7 +141,7 @@ export const DateTimePickerModal = ({
             themeVariant={theme.base === 'dark' ? 'dark' : 'light'}
             textColor={theme.color.defaultText}
             accentColor={theme.color.secondary}
-            onChange={(_event: unknown, picked?: Date) => {
+            onChange={(_event, picked) => {
               if (picked) setPending(picked);
             }}
           />
