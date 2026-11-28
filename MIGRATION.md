@@ -264,7 +264,7 @@ const main: StorybookConfig = {
 };
 ```
 
-If you imported internals such as `getControlArgTypes` from `@storybook/addon-ondevice-controls/dist/controlArgTypes`, import them from `@storybook/react-native/controls`.
+If you imported `getControlArgTypes` or `hasEnabledControl` from `@storybook/addon-ondevice-controls/dist/controlArgTypes`, import them from `@storybook/react-native/controls`. The old path is removed.
 
 ## From version 10.3 to 10.4
 

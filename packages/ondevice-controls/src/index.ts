@@ -1,6 +1,6 @@
-import { ADDON_ID, PARAM_KEY } from '@storybook/react-native/controls';
-
-export { ADDON_ID, PARAM_KEY };
+// Same values as the built-in Controls addon in `@storybook/react-native`.
+export const ADDON_ID = 'RNCONTROLS';
+export const PARAM_KEY = 'controls';
 
 // Provided by React Native at runtime; this package has no react-native or DOM types.
 declare const __DEV__: boolean | undefined;

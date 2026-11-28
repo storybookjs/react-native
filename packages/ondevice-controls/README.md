@@ -29,6 +29,6 @@ This package is now an empty compatibility stub. Its `register` registers nothin
 
 To turn the built-in Controls panel off, set `features: { ondeviceControls: false }` in `main.ts`.
 
-If you imported `getControlArgTypes` from `@storybook/addon-ondevice-controls/dist/controlArgTypes`, import it from `@storybook/react-native/controls` instead. The old path still re-exports it for now.
+If you imported `getControlArgTypes` or `hasEnabledControl` from `@storybook/addon-ondevice-controls/dist/controlArgTypes`, import it from `@storybook/react-native/controls` instead.
 
 See the [Controls guide](https://storybookjs.github.io/react-native/docs/intro/configuration/controls) and the [migration guide](https://github.com/storybookjs/react-native/blob/next/MIGRATION.md#controls-are-built-in).
