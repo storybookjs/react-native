@@ -741,6 +741,9 @@ importers:
       esbuild-register:
         specifier: ^3.6.0
         version: 3.6.0(esbuild@0.28.1)(supports-color@8.1.1)
+      event-target-shim:
+        specifier: ^6.0.2
+        version: 6.0.2
       fast-deep-equal:
         specifier: ^3.1.3
         version: 3.1.3
@@ -7415,6 +7418,10 @@ packages:
   eval@0.1.8:
     resolution: {integrity: sha512-EzV94NYKoO09GLXGjXj9JIlXijVck4ONSr5wiCWDvhsvj5jxSrzTmRU/9C1DyB6uToszLs8aifA6NQ7lEQdvFw==}
     engines: {node: '>= 0.8'}
+
+  event-target-shim@6.0.2:
+    resolution: {integrity: sha512-8q3LsZjRezbFZ2PN+uP+Q7pnHUMmAOziU2vA2OwoFaKIXxlxl38IylhSSgUorWu/rf4er67w0ikBqjBFk/pomA==}
+    engines: {node: '>=10.13.0'}
 
   eventemitter3@4.0.7:
     resolution: {integrity: sha512-8guHBZCwKnFhYdHr2ysuRWErTwhoN2X8XELRlrRwpmfeY2jjuUN4taQMsULKUVo1K4DvZl+0pgfyoysHxvmvEw==}
@@ -20503,6 +20510,8 @@ snapshots:
     dependencies:
       '@types/node': 26.1.1
       require-like: 0.1.2
+
+  event-target-shim@6.0.2: {}
 
   eventemitter3@4.0.7: {}
 
