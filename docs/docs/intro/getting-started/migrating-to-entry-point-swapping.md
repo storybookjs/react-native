@@ -112,7 +112,7 @@ AppRegistry.registerComponent('main', () => StorybookUIRoot);
 
 ## Step 4: Move on-device addons to `deviceAddons`
 
-In your `.rnstorybook/main.ts`, move any on-device addons from `addons` to the new `deviceAddons` property:
+In your `.rnstorybook/main.ts`, move any on-device addons from `addons` to the new `deviceAddons` property. Actions, Backgrounds and Controls are built into `@storybook/react-native` from v11, so drop `@storybook/addon-ondevice-actions`, `@storybook/addon-ondevice-backgrounds` and `@storybook/addon-ondevice-controls` instead of moving them, and uninstall them:
 
 **Before:**
 
@@ -121,7 +121,11 @@ import type { StorybookConfig } from '@storybook/react-native';
 
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  addons: ['@storybook/addon-ondevice-controls', '@storybook/addon-ondevice-actions'],
+  addons: [
+    '@storybook/addon-ondevice-controls',
+    '@storybook/addon-ondevice-actions',
+    '@storybook/addon-ondevice-notes',
+  ],
 };
 
 export default main;
@@ -134,7 +138,7 @@ import type { StorybookConfig } from '@storybook/react-native';
 
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  deviceAddons: ['@storybook/addon-ondevice-controls', '@storybook/addon-ondevice-actions'],
+  deviceAddons: ['@storybook/addon-ondevice-notes'],
 };
 
 export default main;

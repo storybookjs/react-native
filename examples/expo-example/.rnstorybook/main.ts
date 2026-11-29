@@ -13,7 +13,6 @@ export default defineMain({
   deviceAddons: [
     'storybook-addon-deep-controls',
     './local-addon-example',
-    { name: '@storybook/addon-ondevice-controls' },
     '@storybook/addon-ondevice-notes',
   ],
   storySorts: [

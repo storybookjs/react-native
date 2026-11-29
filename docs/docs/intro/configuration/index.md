@@ -35,7 +35,7 @@ const main: StorybookConfig = {
     },
   ],
 
-  deviceAddons: ['@storybook/addon-ondevice-controls', '@storybook/addon-ondevice-notes'],
+  deviceAddons: ['@storybook/addon-ondevice-notes'],
 
   // story sorting configuration
   storySorts: [
@@ -109,6 +109,12 @@ These parameters can be overwritten per story.
 ## index.tsx
 
 The entry point file configures the Storybook UI and runtime behavior.
+
+:::warning Keep `storybook.requires` as the first import
+`storybook.requires` loads polyfills that Storybook needs on older React Native versions (for example `EventTarget` before 0.86 and `FinalizationRegistry` before 0.88). They have to run before any Storybook package loads, so import `./storybook.requires` before anything else in this file, including `@storybook/react-native-ui` and `@storybook/react-native-ui-lite`. Otherwise the app can fail at startup with an error such as "Property 'EventTarget' doesn't exist".
+
+If an import sorter moves it, add `import '@storybook/react-native/polyfills';` as the first line instead.
+:::
 
 ```ts
 import { view } from './storybook.requires';
@@ -231,6 +237,10 @@ The built-in, globals-based Backgrounds panel with full-screen support, enabled 
 ### [Actions](./actions.md)
 
 The Actions panel built into `@storybook/react-native`, available now behind a feature flag.
+
+### [Controls](./controls.md)
+
+The Controls panel is built into `@storybook/react-native` and on by default, with an optional native date picker and slider.
 
 ### [WebSocket Configuration](./websocket-configuration.md)
 

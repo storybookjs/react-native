@@ -13,6 +13,13 @@ export type Features = {
    * @default true
    */
   ondeviceActions?: boolean;
+  /**
+   * The built-in on-device Controls panel. On by default; set to `false` to turn it off.
+   * `@storybook/addon-ondevice-controls` is no longer needed, and the native date picker and
+   * slider are optional.
+   * @default true
+   */
+  ondeviceControls?: boolean;
 };
 
 type Addon = string | { name: string; options?: Record<string, any> };

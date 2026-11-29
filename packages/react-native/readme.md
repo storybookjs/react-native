@@ -297,19 +297,15 @@ export default preview;
 
 ## Addons
 
-The cli will install some basic addons for you such as controls.
 Ondevice addons are addons that can render with the device ui that you see on the phone.
 
-The Actions panel is built into `@storybook/react-native` and enabled by default, so it needs no extra package (set `features.ondeviceActions: false` in `main.ts` to turn it off).
+Actions, Backgrounds and Controls are built into `@storybook/react-native` and enabled by default, so they need no extra package. To turn one off, set `features.ondeviceActions`, `features.ondeviceBackgrounds` or `features.ondeviceControls` to `false` in `main.ts`. `@storybook/addon-ondevice-actions`, `@storybook/addon-ondevice-backgrounds` and `@storybook/addon-ondevice-controls` are deprecated and can be removed.
 
-Currently, the other addons available are:
+The other addon available is:
 
-- [`@storybook/addon-ondevice-controls`](https://storybook.js.org/addons/@storybook/addon-ondevice-controls): adjust your components props in realtime
 - [`@storybook/addon-ondevice-notes`](https://storybook.js.org/addons/@storybook/addon-ondevice-notes): Add some Markdown to your stories to help document their usage
 
-Backgrounds are built into `@storybook/react-native`, so there's no package to install. See the [Backgrounds guide](https://storybookjs.github.io/react-native/docs/intro/configuration/backgrounds). `@storybook/addon-ondevice-backgrounds` is deprecated and can be removed.
-
-Install each one you want to use and add them to the `deviceAddons` list in `main.ts` as follows:
+Install it and add it to the `deviceAddons` list in `main.ts` as follows:
 
 ```ts
 // .rnstorybook/main.ts
@@ -317,7 +313,7 @@ import type { StorybookConfig } from '@storybook/react-native';
 
 const main: StorybookConfig = {
   // ... rest of config
-  deviceAddons: ['@storybook/addon-ondevice-notes', '@storybook/addon-ondevice-controls'],
+  deviceAddons: ['@storybook/addon-ondevice-notes'],
 };
 
 export default main;
@@ -325,9 +321,11 @@ export default main;
 
 ### Using the addons in your story
 
-For details of each ondevice addon you can see the readme:
+For details of each ondevice addon, see its guide or readme:
 
-- [controls](https://github.com/storybookjs/react-native/tree/next/packages/ondevice-controls#readme)
+- [actions](https://storybookjs.github.io/react-native/docs/intro/configuration/actions) (built in)
+- [backgrounds](https://storybookjs.github.io/react-native/docs/intro/configuration/backgrounds) (built in)
+- [controls](https://storybookjs.github.io/react-native/docs/intro/configuration/controls) (built in)
 - [notes](https://github.com/storybookjs/react-native/tree/next/packages/ondevice-notes#readme)
 
 ## Hide/Show storybook
@@ -528,7 +526,6 @@ import type { StorybookConfig } from '@storybook/react-native';
 
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  deviceAddons: ['@storybook/addon-ondevice-controls'],
   features: {
     // Turn off the built-in Backgrounds panel
     ondeviceBackgrounds: false,
@@ -538,10 +535,11 @@ const main: StorybookConfig = {
 export default main;
 ```
 
-| Flag                  | Default | Description                                                                                                                            |
-| --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `ondeviceBackgrounds` | `true`  | Built-in Backgrounds panel with globals-based configuration and full-screen backgrounds. Set to `false` to disable it. Added in v10.3. |
-| `ondeviceActions`     | `true`  | Built-in Actions panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-actions`. Added in v11.                      |
+| Flag                  | Default | Description                                                                                                                                                                                    |
+| --------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ondeviceBackgrounds` | `true`  | Built-in Backgrounds panel with globals-based configuration and full-screen backgrounds. Set to `false` to disable it. Added in v10.3.                                                         |
+| `ondeviceActions`     | `true`  | Built-in Actions panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-actions`. Added in v11.                                                                              |
+| `ondeviceControls`    | `true`  | Built-in Controls panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-controls`; the native date picker and slider are optional, with JavaScript fallbacks. Added in v11. |
 
 For full documentation including configuration examples, see the [Feature Flags guide](https://storybookjs.github.io/react-native/docs/intro/configuration/feature-flags).
 

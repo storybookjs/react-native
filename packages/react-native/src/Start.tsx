@@ -132,15 +132,24 @@ export function start({
   managerAddons.setChannel(channel);
   previewAddons.setChannel(channel);
 
-  if (globalThis.FEATURES?.ondeviceBackgrounds !== false) {
-    const { registerBackgroundsAddon } = require('./backgrounds/register');
-    registerBackgroundsAddon();
+  // The built-in panels register in the order their tabs appear: Controls, Actions, Backgrounds.
+  // Addons listed in `deviceAddons` were imported before this runs, so their tabs come first.
+
+  // Built in and on by default; `features.ondeviceControls: false` turns it off.
+  if (globalThis.FEATURES?.ondeviceControls !== false) {
+    const { registerControlsAddon } = require('./controls/register');
+    registerControlsAddon();
   }
 
   // On by default; set `features.ondeviceActions: false` to disable.
   if (globalThis.FEATURES?.ondeviceActions !== false) {
     const { registerActionsAddon } = require('./actions/register');
     registerActionsAddon();
+  }
+
+  if (globalThis.FEATURES?.ondeviceBackgrounds !== false) {
+    const { registerBackgroundsAddon } = require('./backgrounds/register');
+    registerBackgroundsAddon();
   }
 
   const previewView = {

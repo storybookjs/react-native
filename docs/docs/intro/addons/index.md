@@ -8,7 +8,7 @@ The addons made available by us are the following. There are more addons availab
 | ----------- | ------------------------------------------------------- |
 | actions     | Built into `@storybook/react-native`, no package needed |
 | backgrounds | Built into `@storybook/react-native`, no package needed |
-| controls    | @storybook/addon-ondevice-controls                      |
+| controls    | Built into `@storybook/react-native`, no package needed |
 | notes       | @storybook/addon-ondevice-notes                         |
 
 ## Configuration
@@ -20,7 +20,7 @@ import type { StorybookConfig } from '@storybook/react-native';
 
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  deviceAddons: ['@storybook/addon-ondevice-controls', '@storybook/addon-ondevice-notes'],
+  deviceAddons: ['@storybook/addon-ondevice-notes'],
 };
 
 export default main;
@@ -101,8 +101,10 @@ The standalone package is now a no-op kept for compatibility. Remove it from `de
 
 Controls provides a graphical UI to dynamically edit component props without code. It supports 13 different control types optimized for mobile interfaces.
 
+Controls are built into `@storybook/react-native` and on by default, so there's nothing to install. For the native date picker and slider, optionally install these and rebuild your app:
+
 ```sh
-npm install --save-dev @storybook/addon-ondevice-controls @react-native-community/datetimepicker @react-native-community/slider
+npx expo install @react-native-community/datetimepicker @react-native-community/slider
 ```
 
 Basic usage:
@@ -119,7 +121,7 @@ export default {
 } satisfies Meta<typeof MyComponent>;
 ```
 
-For detailed information about all supported control types, configuration options, and platform-specific features, see the [Controls Addon documentation](./controls.md).
+For detailed information about all supported control types, configuration options, and platform-specific features, see the [Controls documentation](./controls.md).
 
 ## Notes
 

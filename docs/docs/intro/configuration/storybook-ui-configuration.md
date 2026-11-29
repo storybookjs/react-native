@@ -8,6 +8,8 @@ The `getStorybookUI` function configures how Storybook renders and behaves in yo
 
 ## Basic Usage
 
+Keep `import { view } from './storybook.requires'` as the first import in this file: it sets up polyfills that must run before any other Storybook package loads (see [index.tsx](./index.md#indextsx)).
+
 ```ts
 import { view } from './storybook.requires';
 
@@ -364,6 +366,7 @@ type SBUI = (props: {
 This example shows a basic custom UI with a modal-based story selector:
 
 ```ts
+import { view } from './storybook.requires';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Button,
@@ -374,7 +377,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { view } from './storybook.requires';
 import { SBUI } from '@storybook/react-native-ui-common';
 import { useMemo, useState } from 'react';
 

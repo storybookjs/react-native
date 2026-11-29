@@ -3,9 +3,6 @@
 import '@storybook/react-native/polyfills';
 import { start, updateView } from '@storybook/react-native';
 
-import '@storybook/addon-ondevice-controls/register';
-import '@storybook/addon-ondevice-actions/register';
-
 const normalizedStories = [
   {
     titlePrefix: '',
@@ -27,11 +24,7 @@ declare global {
   var STORIES: typeof normalizedStories;
 }
 
-const annotations = [
-  require('./preview'),
-  require('@storybook/react-native/dist/preview'),
-  require('@storybook/addon-ondevice-actions/preview'),
-];
+const annotations = [require('./preview'), require('@storybook/react-native/dist/preview')];
 
 global.STORIES = normalizedStories;
 

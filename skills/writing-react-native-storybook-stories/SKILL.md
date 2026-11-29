@@ -225,7 +225,7 @@ import type { StorybookConfig } from '@storybook/react-native';
 
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  deviceAddons: ['@storybook/addon-ondevice-controls', '@storybook/addon-ondevice-notes'],
+  deviceAddons: ['@storybook/addon-ondevice-notes'],
   framework: '@storybook/react-native',
 };
 
@@ -286,9 +286,11 @@ setProjectAnnotations(previewAnnotations);
 
 | Addon       | Package                              | Purpose                    |
 | ----------- | ------------------------------------ | -------------------------- |
-| Controls    | `@storybook/addon-ondevice-controls` | Edit props interactively   |
+| Controls    | Built into `@storybook/react-native` | Edit props interactively   |
 | Actions     | Built into `@storybook/react-native` | Log component interactions |
 | Backgrounds | Built into `@storybook/react-native` | Change story backgrounds   |
 | Notes       | `@storybook/addon-ondevice-notes`    | Add markdown documentation |
 
 Backgrounds are on by default (`features.ondeviceBackgrounds: false` turns them off). Configure them with `parameters.backgrounds.options` and `initialGlobals.backgrounds`, and lock a story with `globals: { backgrounds: { value: 'dark' } }`. `@storybook/addon-ondevice-backgrounds` is deprecated; don't add it to new projects.
+
+Controls are on by default too (`features.ondeviceControls: false` turns them off). Don't install `@storybook/addon-ondevice-controls` or list it in `deviceAddons`; it's a deprecated no-op stub. The native date picker and slider (`@react-native-community/datetimepicker`, `@react-native-community/slider`) are optional, with JavaScript fallbacks.

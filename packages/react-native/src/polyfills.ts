@@ -27,6 +27,22 @@ if (typeof globalThis.FinalizationRegistry === 'undefined') {
   (globalThis as any).FinalizationRegistry = NoopFinalizationRegistry;
 }
 
+// `storybook/test` also bundles chai, which creates an `EventTarget` and subclasses `Event` as soon
+// as it is imported. React Native only provides these globals from 0.86, so older versions would fail
+// with "Property 'EventTarget' doesn't exist". The shim is only loaded when one of them is missing, so
+// React Native's own classes are kept where it has them.
+if (typeof globalThis.EventTarget === 'undefined' || typeof globalThis.Event === 'undefined') {
+  const { Event, EventTarget } = require('event-target-shim');
+
+  if (typeof globalThis.Event === 'undefined') {
+    (globalThis as any).Event = Event;
+  }
+
+  if (typeof globalThis.EventTarget === 'undefined') {
+    (globalThis as any).EventTarget = EventTarget;
+  }
+}
+
 if (Platform.OS !== 'web') {
   // We polyfill URLSearchParams for React Native since URLSearchParams.get is not implemented yet is used in storybook
   // with expo this would never run because its already polyfilled

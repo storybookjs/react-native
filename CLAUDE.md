@@ -52,8 +52,8 @@ pnpm serve      # Serve built documentation
 **On-Device Addons:**
 
 - `@storybook/addon-ondevice-actions` - Deprecated stub; actions are built into `@storybook/react-native` (`src/actions/`)
-- `@storybook/addon-ondevice-backgrounds` - Change story backgrounds
-- `@storybook/addon-ondevice-controls` - Dynamically edit component props
+- `@storybook/addon-ondevice-backgrounds` - Deprecated stub; backgrounds are built into `@storybook/react-native` (`src/backgrounds/`)
+- `@storybook/addon-ondevice-controls` - Deprecated no-op stub; Controls are built into `@storybook/react-native` (`src/controls`, on by default)
 - `@storybook/addon-ondevice-notes` - Add markdown documentation to stories
 
 ### Build System & Metro Configuration
