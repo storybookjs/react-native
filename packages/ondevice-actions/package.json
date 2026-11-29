@@ -1,6 +1,6 @@
 {
   "name": "@storybook/addon-ondevice-actions",
-  "version": "11.0.0-next.4",
+  "version": "11.0.0-next.5",
   "description": "Deprecated: the Actions addon is built into @storybook/react-native. Compatibility stub.",
   "keywords": [
     "storybook"

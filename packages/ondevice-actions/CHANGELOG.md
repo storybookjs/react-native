@@ -1,5 +1,11 @@
 # @storybook/addon-ondevice-actions
 
+## 11.0.0-next.5
+
+### Major Changes
+
+- [#959](https://github.com/storybookjs/react-native/pull/959) [`d576ccf`](https://github.com/storybookjs/react-native/commit/d576ccfa5ae6d2d5b228c3d627ceb0dcda8dea9f) Thanks [@dannyhw](https://github.com/dannyhw)! - Deprecated: the Actions addon is now built into `@storybook/react-native`. This package is an empty compatibility stub. Its `register` no longer registers a panel, so projects that still list it in `deviceAddons` get the built-in Actions panel (only once), plus a one-time warning in development asking them to remove it. Remove it from `deviceAddons` and uninstall it.
+
 ## 11.0.0-next.4
 
 ### Patch Changes

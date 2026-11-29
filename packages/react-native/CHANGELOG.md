@@ -1,5 +1,39 @@
 # @storybook/react-native
 
+## 11.0.0-next.5
+
+### Major Changes
+
+- [#961](https://github.com/storybookjs/react-native/pull/961) [`9981635`](https://github.com/storybookjs/react-native/commit/9981635cdbad5e0fa1a6d41b59185325dfeba36e) Thanks [@dannyhw](https://github.com/dannyhw)! - The built-in Backgrounds panel is now enabled by default. Set `features.ondeviceBackgrounds: false` in `.rnstorybook/main` to turn it off; `ondeviceBackgrounds: true` is no longer needed. Stories without `parameters.backgrounds` get no background, as before.
+
+  The panel and the story background also read the legacy `@storybook/addon-ondevice-backgrounds` parameters: a `values` array is keyed by each entry's `name`, and `default` (or the first value) is applied while no `backgrounds` global is set. `parameters.backgrounds.disable: true` now also skips the story background. See the migration guide for moving to `options` and `initialGlobals`.
+
+- [#959](https://github.com/storybookjs/react-native/pull/959) [`d576ccf`](https://github.com/storybookjs/react-native/commit/d576ccfa5ae6d2d5b228c3d627ceb0dcda8dea9f) Thanks [@dannyhw](https://github.com/dannyhw)! - The on-device Actions panel is now built into `@storybook/react-native` and enabled by default. Remove `@storybook/addon-ondevice-actions` from `deviceAddons` and uninstall it. To turn the panel off, set `features: { ondeviceActions: false }` in `.rnstorybook/main.ts`.
+
+- [#960](https://github.com/storybookjs/react-native/pull/960) [`c1ec5d5`](https://github.com/storybookjs/react-native/commit/c1ec5d596f141155728707f912dafba12c2267ba) Thanks [@dannyhw](https://github.com/dannyhw)! - The Controls panel is now built into `@storybook/react-native` and on by default. You no longer need `@storybook/addon-ondevice-controls`; remove it from `deviceAddons` and uninstall it. To turn the panel off, set `features: { ondeviceControls: false }` in `.rnstorybook/main.ts`.
+
+  The native modules are now optional, so controls work with no extra native installs (Expo Go, tvOS, macOS, the old architecture, or before you rebuild):
+
+  - `date` uses `@react-native-community/datetimepicker` when it's installed and linked (a dialog on Android, a bottom sheet on iOS) and otherwise falls back to a JavaScript wheel picker (month, day and year, or hours and minutes) in the same bottom sheet. Web keeps the `datetime-local` input. `react-native-modal-datetime-picker` is no longer used.
+  - `range` uses `@react-native-community/slider` when it's installed and linked, and otherwise the JavaScript slider (on web, the browser's `<input type="range">`).
+
+  Storybook checks that each module's native side is available before using it, and warns in development when a package is installed but not linked.
+
+  `getControlArgTypes`, `hasEnabledControl`, `ADDON_ID` and `PARAM_KEY` are exported from `@storybook/react-native/controls`.
+
+  Also fixes controls that keep local state (such as the number input) showing an empty value after switching stories while the Controls panel is open.
+
+### Patch Changes
+
+- [#960](https://github.com/storybookjs/react-native/pull/960) [`c1ec5d5`](https://github.com/storybookjs/react-native/commit/c1ec5d596f141155728707f912dafba12c2267ba) Thanks [@dannyhw](https://github.com/dannyhw)! - The built-in panels register in the order Controls, Actions, Backgrounds, so their tabs appear in that order after any addons listed in `deviceAddons`.
+
+- [#960](https://github.com/storybookjs/react-native/pull/960) [`c1ec5d5`](https://github.com/storybookjs/react-native/commit/c1ec5d596f141155728707f912dafba12c2267ba) Thanks [@dannyhw](https://github.com/dannyhw)! - Storybook no longer fails to start with "Property 'EventTarget' doesn't exist" on React Native versions before 0.86. `storybook/test` creates an `EventTarget` and subclasses `Event` as soon as it's imported, and React Native only provides these globals from 0.86, so `@storybook/react-native/polyfills` now adds them from `event-target-shim` when they're missing.
+
+- Updated dependencies [[`c1ec5d5`](https://github.com/storybookjs/react-native/commit/c1ec5d596f141155728707f912dafba12c2267ba)]:
+  - @storybook/react-native-ui@11.0.0-next.5
+  - @storybook/react-native-ui-common@11.0.0-next.5
+  - @storybook/react-native-theming@11.0.0-next.5
+
 ## 11.0.0-next.4
 
 ### Patch Changes

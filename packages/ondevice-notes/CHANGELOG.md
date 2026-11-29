@@ -1,5 +1,12 @@
 # @storybook/addon-ondevice-notes
 
+## 11.0.0-next.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @storybook/react-native-theming@11.0.0-next.5
+
 ## 11.0.0-next.4
 
 ### Patch Changes

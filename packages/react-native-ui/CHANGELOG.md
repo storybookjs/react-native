@@ -1,5 +1,15 @@
 # @storybook/react-native-ui
 
+## 11.0.0-next.5
+
+### Patch Changes
+
+- [#960](https://github.com/storybookjs/react-native/pull/960) [`c1ec5d5`](https://github.com/storybookjs/react-native/commit/c1ec5d596f141155728707f912dafba12c2267ba) Thanks [@dannyhw](https://github.com/dannyhw)! - The addons panel's bottom sheet now only moves for vertical drags, so horizontal gestures inside it stay with the content. Dragging a slider in the Controls panel no longer gets cut off after a few points.
+
+- Updated dependencies []:
+  - @storybook/react-native-ui-common@11.0.0-next.5
+  - @storybook/react-native-theming@11.0.0-next.5
+
 ## 11.0.0-next.4
 
 ### Patch Changes
