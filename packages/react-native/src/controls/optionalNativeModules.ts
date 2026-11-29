@@ -10,15 +10,19 @@ const isModuleNotFound = (error: unknown) => {
   const { code, message } = (error ?? {}) as { code?: string; message?: string };
   return (
     code === 'MODULE_NOT_FOUND' ||
-    (typeof message === 'string' && /cannot find module|unable to resolve module/i.test(message))
+    (typeof message === 'string' &&
+      // Metro before 0.82.5 has no entry for a missing optional dependency, so its require is
+      // `require(undefined)`.
+      /cannot find module|unable to resolve module|requiring unknown module "(undefined|null)"/i.test(
+        message
+      ))
   );
 };
 
 /**
  * Loads an optional peer that has a native side, and returns it only when that native side is
- * linked into the app. `load` must call `require` with a string literal directly inside its own
- * try block: Metro only treats a require as optional when it's lexically inside a try block (and
- * webpack/Re.Pack the same), so the require can't live in a callback passed to a try elsewhere.
+ * linked into the app. `load` returns what one of the `./optional-peers` files exports: each
+ * requires its peer in a try block, in a module of its own (see `./optional-peers/README.md`).
  *
  * - not installed: returns null, silently.
  * - installed but the native side isn't linked (Expo Go without the module, no rebuild yet, an
@@ -114,21 +118,10 @@ export function isSliderNativeAvailable(): boolean {
   return hasViewManager('RNCSlider');
 }
 
-function loadDateTimePicker(): LoadResult<DateTimePickerModule> {
-  try {
-    return { module: require('@react-native-community/datetimepicker') };
-  } catch (error) {
-    return { error };
-  }
-}
+const loadDateTimePicker = (): LoadResult<DateTimePickerModule> =>
+  require('./optional-peers/datetimepicker');
 
-function loadSlider(): LoadResult<SliderModule> {
-  try {
-    return { module: require('@react-native-community/slider') };
-  } catch (error) {
-    return { error };
-  }
-}
+const loadSlider = (): LoadResult<SliderModule> => require('./optional-peers/slider');
 
 let dateTimePicker: { value: DateTimePickerModule | null } | undefined;
 

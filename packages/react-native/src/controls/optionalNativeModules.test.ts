@@ -220,4 +220,14 @@ describe('getNativeSlider', () => {
     expect(getNativeSlider()).toBeNull();
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it('falls back silently when Metro before 0.82.5 has no module for it', () => {
+    // Old Metro leaves no entry for a missing optional dependency, so the require is `require(undefined)`.
+    jest.doMock('@react-native-community/slider', () => {
+      throw new Error('Requiring unknown module "undefined".');
+    });
+
+    expect(getNativeSlider()).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

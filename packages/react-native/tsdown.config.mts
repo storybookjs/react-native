@@ -16,6 +16,23 @@ const externalAssets = {
   },
 };
 
+/**
+ * Keeps the optional peer loaders (`src/controls/optional-peers/*.js`) out of the bundle: each must
+ * stay a module of its own (see that folder's README). They're copied to `dist/optional-peers`, and
+ * all the entries that reach them are in the root of `dist`.
+ */
+const optionalPeers = ['datetimepicker', 'slider', 'bottom-sheet'];
+const externalOptionalPeers = {
+  name: 'storybook-rn-external-optional-peers',
+  resolveId(source: string, importer: string | undefined) {
+    const match = importer && /(?:^|\/)optional-peers\/([\w-]+)$/.exec(source);
+    if (match && optionalPeers.includes(match[1])) {
+      return { id: `./optional-peers/${match[1]}.js`, external: 'relative' };
+    }
+    return null;
+  },
+};
+
 export default defineConfig((options) => {
   return {
     entry: [
@@ -34,12 +51,16 @@ export default defineConfig((options) => {
     deps: {
       onlyBundle: false,
     },
-    plugins: [externalAssets],
+    plugins: [externalAssets, externalOptionalPeers],
     copy: [
       {
         from: 'src/controls/components/color-picker/resources/color-circle.png',
         to: 'dist/assets',
       },
+      ...optionalPeers.map((name) => ({
+        from: `src/controls/optional-peers/${name}.js`,
+        to: 'dist/optional-peers',
+      })),
     ],
     define: {
       'import.meta': '{}',

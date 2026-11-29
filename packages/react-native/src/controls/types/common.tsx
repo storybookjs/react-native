@@ -8,6 +8,7 @@ import {
   forwardRef,
 } from 'react';
 import { Platform, TextInput, TextInputProps, TextStyle } from 'react-native';
+import type { LoadResult } from '../optionalNativeModules';
 
 export function inputStyle({
   theme,
@@ -55,14 +56,15 @@ export function inputStyle({
 let BottomSheetTextInput = TextInput;
 let useBottomSheetInternal = (b: boolean) => null;
 
-try {
-  const {
-    BottomSheetTextInput: BottomSheetTextInput_,
-    useBottomSheetInternal: useBottomSheetInternal_,
-  } = require('@gorhom/bottom-sheet');
-  BottomSheetTextInput = BottomSheetTextInput_;
-  useBottomSheetInternal = useBottomSheetInternal_;
-} catch {}
+// In its own module so a missing package can't break other requires (see `../optional-peers`).
+const bottomSheet: LoadResult<{
+  BottomSheetTextInput: typeof TextInput;
+  useBottomSheetInternal: typeof useBottomSheetInternal;
+}> = require('../optional-peers/bottom-sheet');
+if ('module' in bottomSheet && bottomSheet.module) {
+  BottomSheetTextInput = bottomSheet.module.BottomSheetTextInput;
+  useBottomSheetInternal = bottomSheet.module.useBottomSheetInternal;
+}
 
 const IsNative = Platform.OS === 'ios' || Platform.OS === 'android';
 
