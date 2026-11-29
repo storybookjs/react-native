@@ -39,12 +39,12 @@ This installs dependencies and creates `.rnstorybook/` with `main.ts`, `preview.
 
 ### 2. Enable WebSockets in .rnstorybook/index.tsx
 
-Update the generated `.rnstorybook/index.tsx` to enable WebSocket support. This is required for remote control and syncing with the Storybook web companion:
+Update the generated `.rnstorybook/index.tsx` to enable WebSocket support. This is required for remote control and syncing with the Storybook web companion. Keep `./storybook.requires` as the first import: it loads polyfills that must run before any other Storybook package, or the app can crash at startup on older React Native versions.
 
 ```tsx
 // .rnstorybook/index.tsx
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { view } from './storybook.requires';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const StorybookUIRoot = view.getStorybookUI({
   storage: {

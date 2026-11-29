@@ -78,7 +78,7 @@ export default preview;
 
 ### index.tsx
 
-Export the Storybook UI. This is the component you'll render in your app:
+Export the Storybook UI. This is the component you'll render in your app. Keep `import { view } from './storybook.requires'` as the first import in this file: it sets up polyfills that must run before any other Storybook package loads (see [index.tsx](../configuration/index.md#indextsx)).
 
 ```tsx
 import { view } from './storybook.requires';
