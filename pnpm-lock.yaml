@@ -269,15 +269,6 @@ importers:
       '@react-native-community/slider':
         specifier: 5.2.1
         version: 5.2.1
-      '@storybook/addon-ondevice-actions':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-actions
-      '@storybook/addon-ondevice-backgrounds':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-backgrounds
-      '@storybook/addon-ondevice-controls':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-controls
       '@storybook/addon-ondevice-notes':
         specifier: ^11.0.0-next.4
         version: link:../../packages/ondevice-notes
@@ -402,15 +393,6 @@ importers:
       '@react-navigation/native':
         specifier: ^7.5.1
         version: 7.5.1(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      '@storybook/addon-ondevice-actions':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-actions
-      '@storybook/addon-ondevice-backgrounds':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-backgrounds
-      '@storybook/addon-ondevice-controls':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-controls
       '@storybook/addon-ondevice-notes':
         specifier: ^11.0.0-next.4
         version: link:../../packages/ondevice-notes
@@ -538,15 +520,6 @@ importers:
       '@react-native/new-app-screen':
         specifier: 0.88.1
         version: 0.88.1(@types/react@19.3.0)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      '@storybook/addon-ondevice-actions':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-actions
-      '@storybook/addon-ondevice-backgrounds':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-backgrounds
-      '@storybook/addon-ondevice-controls':
-        specifier: ^11.0.0-next.4
-        version: link:../../packages/ondevice-controls
       '@storybook/addon-ondevice-notes':
         specifier: ^11.0.0-next.4
         version: link:../../packages/ondevice-notes
