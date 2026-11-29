@@ -17,7 +17,7 @@ Importing `@storybook/addon-ondevice-actions/register` (which is what listing it
    const main: StorybookConfig = {
      stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
      deviceAddons: [
-       '@storybook/addon-ondevice-controls',
+       '@storybook/addon-ondevice-notes',
        // '@storybook/addon-ondevice-actions', <- remove
      ],
    };

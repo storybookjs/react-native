@@ -67,7 +67,9 @@ You need to update all Storybook dependencies to version 11.x. This includes:
 - `storybook` package (core)
 - `@storybook/react` package
 - `@storybook/react-native` package
-- All `@storybook/addon-ondevice-*` packages
+- `@storybook/addon-ondevice-notes`, if you use it
+
+You don't need to update `@storybook/addon-ondevice-actions`, `@storybook/addon-ondevice-backgrounds` or `@storybook/addon-ondevice-controls`: Actions, Backgrounds and Controls are now built into `@storybook/react-native`, so you can uninstall those three (see [Actions](#actions-is-built-into-storybookreact-native), [Backgrounds](#backgrounds-are-built-in-and-enabled-by-default) and [Controls](#controls-are-built-in-and-enabled-by-default) below).
 
 > Note: You can check the correct version by looking at the `peerDependencies`. Please refer to the [core Storybook migration guide](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md) for more details on the breaking changes in Storybook core v11.
 
@@ -88,19 +90,19 @@ You need to update all Storybook dependencies to version 11.x. This includes:
 
 `.rnstorybook/main.ts` no longer reads `addons`. Entries left there are ignored and are not written into `storybook.requires`.
 
-Move every entry into `deviceAddons`. That includes `@storybook/addon-ondevice-*`, other addons you bundle with the app, and local paths. A web Storybook config, such as `@storybook/react-native-web-vite` in `.storybook/main.ts`, keeps its own `addons` field. `definePreview({ addons })` is also unchanged: that array is preview annotations, not the main-config list.
+Move every entry into `deviceAddons`. That includes `@storybook/addon-ondevice-notes`, other addons you bundle with the app, and local paths. Actions, Backgrounds and Controls are now built in, so don't move `@storybook/addon-ondevice-actions`, `@storybook/addon-ondevice-backgrounds` or `@storybook/addon-ondevice-controls`; remove them instead (see the sections below). A web Storybook config, such as `@storybook/react-native-web-vite` in `.storybook/main.ts`, keeps its own `addons` field. `definePreview({ addons })` is also unchanged: that array is preview annotations, not the main-config list.
 
 ```ts
 // Before (.rnstorybook/main.ts)
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  addons: ['@storybook/addon-ondevice-actions', '@storybook/addon-ondevice-notes'],
+  addons: ['@storybook/addon-ondevice-notes', './local-addon/register'],
 };
 
 // After
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  deviceAddons: ['@storybook/addon-ondevice-actions', '@storybook/addon-ondevice-notes'],
+  deviceAddons: ['@storybook/addon-ondevice-notes', './local-addon/register'],
 };
 ```
 

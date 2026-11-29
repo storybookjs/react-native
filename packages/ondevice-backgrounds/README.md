@@ -18,7 +18,7 @@ The built-in panel also reads the legacy parameters this addon used (`values` an
    ```diff
     const main: StorybookConfig = {
       deviceAddons: [
-        '@storybook/addon-ondevice-controls',
+        '@storybook/addon-ondevice-notes',
    -    '@storybook/addon-ondevice-backgrounds',
       ],
     };
