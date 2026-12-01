@@ -1,5 +1,15 @@
 # @storybook/addon-ondevice-actions
 
+## 11.0.0
+
+### Major Changes
+
+- [#959](https://github.com/storybookjs/react-native/pull/959) [`d576ccf`](https://github.com/storybookjs/react-native/commit/d576ccfa5ae6d2d5b228c3d627ceb0dcda8dea9f) Thanks [@dannyhw](https://github.com/dannyhw)! - Deprecated: the Actions addon is now built into `@storybook/react-native`. This package is an empty compatibility stub. Its `register` no longer registers a panel, so projects that still list it in `deviceAddons` get the built-in Actions panel (only once), plus a one-time warning in development asking them to remove it. Remove it from `deviceAddons` and uninstall it.
+
+### Patch Changes
+
+- [#937](https://github.com/storybookjs/react-native/pull/937) [`fb658ab`](https://github.com/storybookjs/react-native/commit/fb658ab46dba516a0dbcabdc61010514f23d9bdc) Thanks [@dannyhw](https://github.com/dannyhw)! - Keep the Actions log when the addon panel unmounts. Actions are now recorded from when the addon registers, so actions fired while the panel is closed, collapsed or rendered in a sheet that unmounts its content show up when it opens again. Repeated identical actions no longer mutate the previous log entry when bumping its count.
+
 ## 11.0.0-next.5
 
 ### Major Changes

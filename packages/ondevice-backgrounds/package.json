@@ -1,6 +1,6 @@
 {
   "name": "@storybook/addon-ondevice-backgrounds",
-  "version": "11.0.0-next.5",
+  "version": "11.0.0",
   "description": "Deprecated: backgrounds are built into @storybook/react-native. This package is a no-op compatibility stub.",
   "keywords": [
     "addon",

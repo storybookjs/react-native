@@ -19,7 +19,7 @@
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/slider": "5.2.1",
     "@react-native/new-app-screen": "0.88.1",
-    "@storybook/addon-ondevice-notes": "^11.0.0-next.5",
+    "@storybook/addon-ondevice-notes": "^11.0.0",
     "@storybook/react": "^11.0.0",
     "@storybook/react-native": "workspace:^",
     "@storybook/react-native-ui-lite": "workspace:^",
