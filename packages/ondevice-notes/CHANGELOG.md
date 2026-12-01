@@ -1,5 +1,14 @@
 # @storybook/addon-ondevice-notes
 
+## 11.0.1
+
+### Patch Changes
+
+- [#995](https://github.com/storybookjs/react-native/pull/995) [`8c85090`](https://github.com/storybookjs/react-native/commit/8c85090664cd0823222853d2505ad954ff87ed51) Thanks [@dannyhw](https://github.com/dannyhw)! - Require Storybook 11.0.0 or later in peer dependencies, instead of 11.0.0-beta.1.
+
+- Updated dependencies []:
+  - @storybook/react-native-theming@11.0.1
+
 ## 11.0.0
 
 ### Minor Changes

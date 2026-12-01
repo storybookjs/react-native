@@ -1,5 +1,7 @@
 # @storybook/addon-ondevice-actions
 
+## 11.0.1
+
 ## 11.0.0
 
 ### Major Changes

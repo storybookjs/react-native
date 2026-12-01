@@ -1,6 +1,6 @@
 {
   "name": "@storybook/addon-ondevice-controls",
-  "version": "11.0.0",
+  "version": "11.0.1",
   "description": "Deprecated: Controls are built into @storybook/react-native. This package is a no-op kept for compatibility.",
   "keywords": [
     "addon",
