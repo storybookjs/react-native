@@ -40,11 +40,11 @@
     "typescript": "~6.0.3"
   },
   "peerDependencies": {
-    "@storybook/react": "^11.0.0-beta.1",
+    "@storybook/react": "^11.0.0",
     "react": "*",
     "react-native": "*",
     "react-native-enriched-markdown": "^1.1.1",
-    "storybook": "^11.0.0-beta.1"
+    "storybook": "^11.0.0"
   },
   "peerDependenciesMeta": {
     "react-native-enriched-markdown": {

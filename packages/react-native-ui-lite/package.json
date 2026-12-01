@@ -52,7 +52,7 @@
     "react": "*",
     "react-native": ">=0.57.0",
     "react-native-safe-area-context": "*",
-    "storybook": "^11.0.0-beta.1"
+    "storybook": "^11.0.0"
   },
   "engines": {
     "node": ">=20.0.0"

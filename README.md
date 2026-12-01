@@ -3,11 +3,11 @@
 A new docs site is being built for Storybook for React Native, you can find it at https://storybookjs.github.io/react-native/docs/intro/.
 
 > [!IMPORTANT]
-> This readme is for v10, for v9 docs see the [v9.1 docs](https://github.com/storybookjs/react-native/tree/v9.1.4).
+> This readme is for v11, for v10 docs see the [v10.7 docs](https://github.com/storybookjs/react-native/tree/v10.7.3).
 
 With Storybook for React Native you can design and develop individual React Native components without running your app.
 
-If you are migrating from 9 to 10 you can find the migration guide [here](https://github.com/storybookjs/react-native/blob/next/MIGRATION.md#from-version-9-to-10)
+If you are migrating from 10 to 11 you can find the migration guide [here](https://github.com/storybookjs/react-native/blob/next/MIGRATION.md#from-version-10-to-11)
 
 For more information about storybook visit: [storybook.js.org](https://storybook.js.org)
 
@@ -383,7 +383,7 @@ export default main;
 
 | Flag                  | Default | Description                                                                                                                                                                                    |
 | --------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ondeviceBackgrounds` | `true`  | Built-in Backgrounds panel with globals-based configuration and full-screen backgrounds. Set to `false` to disable it. Added in v10.3.                                                         |
+| `ondeviceBackgrounds` | `true`  | Built-in Backgrounds panel with globals-based configuration and full-screen backgrounds. Set to `false` to disable it. Added in v10.3, on by default since v11.                                |
 | `ondeviceActions`     | `true`  | Built-in Actions panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-actions`. Added in v11.                                                                              |
 | `ondeviceControls`    | `true`  | Built-in Controls panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-controls`; the native date picker and slider are optional, with JavaScript fallbacks. Added in v11. |
 
