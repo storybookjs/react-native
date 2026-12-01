@@ -645,7 +645,7 @@ importers:
   packages/ondevice-notes:
     dependencies:
       '@storybook/react':
-        specifier: ^11.0.0-beta.1
+        specifier: ^11.0.0
         version: 11.0.0(@types/react@19.3.0)(react-docgen-typescript@2.2.2(typescript@6.0.3))(react-docgen@8.0.3(supports-color@8.1.1))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3)
       '@storybook/react-native-theming':
         specifier: ^11.0.0
