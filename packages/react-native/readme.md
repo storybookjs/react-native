@@ -301,6 +301,8 @@ Ondevice addons are addons that can render with the device ui that you see on th
 
 Actions, Backgrounds and Controls are built into `@storybook/react-native` and enabled by default, so they need no extra package. To turn one off, set `features.ondeviceActions`, `features.ondeviceBackgrounds` or `features.ondeviceControls` to `false` in `main.ts`. `@storybook/addon-ondevice-actions`, `@storybook/addon-ondevice-backgrounds` and `@storybook/addon-ondevice-controls` are deprecated and can be removed.
 
+The Toolbars panel is built in too. It lets you switch the globals of the `globalTypes` that have a `toolbar`, like the toolbar does on the web, and appears when your preview defines one. Set `features.ondeviceToolbars` to `false` to turn it off.
+
 The other addon available is:
 
 - [`@storybook/addon-ondevice-notes`](https://storybook.js.org/addons/@storybook/addon-ondevice-notes): Add some Markdown to your stories to help document their usage
@@ -540,6 +542,7 @@ export default main;
 | `ondeviceBackgrounds` | `true`  | Built-in Backgrounds panel with globals-based configuration and full-screen backgrounds. Set to `false` to disable it. Added in v10.3, on by default since v11.                                |
 | `ondeviceActions`     | `true`  | Built-in Actions panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-actions`. Added in v11.                                                                              |
 | `ondeviceControls`    | `true`  | Built-in Controls panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-controls`; the native date picker and slider are optional, with JavaScript fallbacks. Added in v11. |
+| `ondeviceToolbars`    | `true`  | Built-in Toolbars panel for the `globalTypes` that have a `toolbar`, shown when your project defines one. Set to `false` to disable it. Added in v11.1.                                        |
 
 For full documentation including configuration examples, see the [Feature Flags guide](https://storybookjs.github.io/react-native/docs/intro/configuration/feature-flags).
 

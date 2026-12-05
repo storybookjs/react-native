@@ -21,6 +21,7 @@ import type {
 import { View } from './View';
 import { prepareStories, type ReactNativeOptions } from './prepareStories';
 import { getProjectTags } from './storyTags';
+import { hasProjectToolbars } from './toolbars/utils';
 export { prepareStories, type ReactNativeOptions } from './prepareStories';
 
 type StoryEntry = NormalizedStoriesSpecifier & {
@@ -132,7 +133,8 @@ export function start({
   managerAddons.setChannel(channel);
   previewAddons.setChannel(channel);
 
-  // The built-in panels register in the order their tabs appear: Controls, Actions, Backgrounds.
+  // The built-in panels register in the order their tabs appear: Controls, Actions, Backgrounds,
+  // Toolbars.
   // Addons listed in `deviceAddons` were imported before this runs, so their tabs come first.
 
   // Built in and on by default; `features.ondeviceControls: false` turns it off.
@@ -150,6 +152,13 @@ export function start({
   if (globalThis.FEATURES?.ondeviceBackgrounds !== false) {
     const { registerBackgroundsAddon } = require('./backgrounds/register');
     registerBackgroundsAddon();
+  }
+
+  // Like the toolbar on the web, it's only shown when the project defines a global type with a
+  // `toolbar`. Set `features.ondeviceToolbars: false` to disable it.
+  if (globalThis.FEATURES?.ondeviceToolbars !== false && hasProjectToolbars(annotations)) {
+    const { registerToolbarsAddon } = require('./toolbars/register');
+    registerToolbarsAddon();
   }
 
   const previewView = {
