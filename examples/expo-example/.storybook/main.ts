@@ -7,7 +7,13 @@ type ServerStorybookConfig = StorybookConfig & {
 const main: ServerStorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
 
-  addons: ['@storybook/addon-react-native-server', 'storybook-addon-deep-controls'],
+  addons: [
+    '@storybook/addon-react-native-server',
+    'storybook-addon-deep-controls',
+    // Headless runtimes: the on-device app registers itself here (see experimental_openServices in
+    // metro.config.js) and agents drive it with `storybook tools runtime …`.
+    'storybook-addon-headless',
+  ],
 
   framework: {
     name: '@storybook/react-native-web-vite',

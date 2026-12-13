@@ -208,6 +208,9 @@ importers:
       storybook-addon-deep-controls:
         specifier: ^0.10.0
         version: 0.10.0(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
+      storybook-addon-headless:
+        specifier: file:../../../storybook-addon-headless
+        version: file:../storybook-addon-headless(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3)
       ws:
         specifier: ^8.23.0
         version: 8.23.0
@@ -805,6 +808,9 @@ importers:
       storybook:
         specifier: ^11.0.0
         version: 11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      storybook-addon-headless:
+        specifier: file:../../../storybook-addon-headless
+        version: file:../storybook-addon-headless(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3)
       sucrase:
         specifier: ^3.35.1
         version: 3.35.1
@@ -11405,6 +11411,11 @@ packages:
     resolution: {integrity: sha512-tVWoibwNVkBaGN9nl8h1Qz4t562SVpudC/JcEL436KjKWUeft+b0HLw9tvZVcRyuZtNvSvuOQbTNyTdVi9lbKA==}
     peerDependencies:
       storybook: '>= 7.0.0 < 8.5.0 || >= 9.0.0 < 11.0.0'
+
+  storybook-addon-headless@file:../storybook-addon-headless:
+    resolution: {directory: ../storybook-addon-headless, type: directory}
+    peerDependencies:
+      storybook: ^11.0.0
 
   storybook@11.0.0:
     resolution: {integrity: sha512-FB2LdpMaD/7NaOQlbVkiDZ61boAjAybGqS4RXFFvfSDimxYyHE9f55T67mBy3Le5AaA2A5HRATS4Nn2BWgGBfg==}
@@ -25692,6 +25703,13 @@ snapshots:
   storybook-addon-deep-controls@0.10.0(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)):
     dependencies:
       storybook: 11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+
+  storybook-addon-headless@file:../storybook-addon-headless(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3):
+    dependencies:
+      storybook: 11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      valibot: 1.5.0(typescript@6.0.3)
+    transitivePeerDependencies:
+      - typescript
 
   storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:

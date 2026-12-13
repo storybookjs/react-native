@@ -2,6 +2,7 @@
 /// <reference types="@storybook/react-native/metro-env" />
 import '@storybook/react-native/polyfills';
 import { start, updateView, type View, type Features } from '@storybook/react-native';
+import { connectOpenServices } from '@storybook/react-native/open-services';
 
 
 import "storybook-addon-deep-controls/register";
@@ -86,6 +87,12 @@ if (!globalThis.view) {
   });
 } else {
   updateView(globalThis.view, annotations, normalizedStories, options, storySorts);
+}
+
+if (!globalThis.view._openServices) {
+  globalThis.view._openServices = (view: View) => {
+    connectOpenServices(view, {"storybookUrl":"http://localhost:6006"});
+  };
 }
 
 export const view: View = globalThis.view;
