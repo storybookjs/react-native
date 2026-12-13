@@ -11,8 +11,22 @@ const main: ServerStorybookConfig = {
     '@storybook/addon-react-native-server',
     'storybook-addon-deep-controls',
     // Headless runtimes: the on-device app registers itself here (see experimental_openServices in
-    // metro.config.js) and agents drive it with `storybook tools runtime …`.
-    'storybook-addon-headless',
+    // metro.config.js) and agents drive it with `storybook tools runtime …`. The launcher lets
+    // `storybook tools runtime launch --platform ios` start the app from nothing.
+    {
+      name: 'storybook-addon-headless',
+      options: {
+        launchers: [
+          {
+            id: 'expo-example-ios',
+            platform: 'ios',
+            description:
+              'Opens the example dev client on an iOS simulator (starting Metro, building if needed)',
+            command: 'sh ./scripts/launch-ios.sh {device}',
+          },
+        ],
+      },
+    },
   ],
 
   framework: {
