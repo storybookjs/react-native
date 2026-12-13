@@ -42,8 +42,21 @@ jobs:
           key: pods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             pods-${{ runner.os }}-
+      # Chromatic runs prebuild too, but only logs it to a file. Running it here
+      # first shows CocoaPods output and errors in the job log.
+      - name: Prebuild iOS project
+        run: npx expo prebuild --platform ios
+        env:
+          STORYBOOK_ENABLED: "true"
       - name: Build storybook.app
         run: pnpm exec chromatic react-native-build --platform=ios --output-dir=build
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: storybook-ios-build-log
+          path: examples/expo-new-wrapper-example/build/*.log
+          retention-days: 7
       # Artifact uploads drop file permissions, so keep the .app bundle in a tarball
       - name: Archive storybook.app
         run: tar -czf build/storybook-ios.tar.gz -C build storybook.app
@@ -80,6 +93,13 @@ jobs:
         run: pnpm build
       - name: Build storybook.apk
         run: pnpm exec chromatic react-native-build --platform=android --output-dir=build
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: storybook-android-build-log
+          path: examples/expo-new-wrapper-example/build/*.log
+          retention-days: 7
       - uses: actions/upload-artifact@v6
         with:
           name: storybook-android
