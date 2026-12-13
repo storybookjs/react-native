@@ -74,7 +74,7 @@ export default defineConfig((options) => {
             'src/index.ts',
             'src/preview.ts',
             'src/polyfills.ts',
-      'src/open-services.ts',
+            'src/open-services.ts',
             'src/withStorybook.ts',
             'src/metro/withStorybook.ts',
             'src/repack/withStorybook.ts',
