@@ -90,9 +90,8 @@ if (!globalThis.view) {
 }
 
 if (!globalThis.view._openServices) {
-  globalThis.view._openServices = (view: View) => {
+  globalThis.view._openServices = (view: View) =>
     connectOpenServices(view, {"storybookUrl":"http://localhost:6006"});
-  };
 }
 
 export const view: View = globalThis.view;
