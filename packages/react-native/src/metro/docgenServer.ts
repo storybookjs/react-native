@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import type { WebSocketServer } from 'ws';
 import { WebSocket } from 'ws';
 import { Channel, type ChannelHandler, type ChannelTransport } from 'storybook/internal/channels';
-import type { DocgenPayload } from 'storybook/internal/types';
+import type { DocgenPayload, StoryIndex } from 'storybook/internal/types';
 
 /**
  * Storybook's open services talk over these channel events (`services:sync-request`,
@@ -13,6 +13,12 @@ import type { DocgenPayload } from 'storybook/internal/types';
 const SERVICE_EVENT_PREFIX = 'services:';
 
 const DOCGEN_SERVICE_ID = 'core/docgen';
+
+/**
+ * `STORY_INDEX_INVALIDATED` from `storybook/internal/core-events`, written out so this module doesn't
+ * load Storybook's server code for projects that didn't opt in.
+ */
+export const STORY_INDEX_INVALIDATED = 'storyIndexInvalidated';
 
 type ChannelEventLike = { type: string; args?: unknown[]; from?: string };
 
@@ -58,6 +64,9 @@ export function reviveUndefined<T>(value: T, seen = new Set<unknown>()): T {
  * A channel transport over the channel server's websocket server, like the one Storybook's dev
  * server uses: what the hub emits goes to every connected device, and what a device sends reaches
  * the hub's listeners through {@link DeviceServicesTransport.receive}.
+ *
+ * The hub sends its service events and `STORY_INDEX_INVALIDATED`, which tells the devices to load
+ * the story index again, as Storybook's dev server tells its preview.
  */
 export class DeviceServicesTransport implements ChannelTransport {
   private handler?: ChannelHandler;
@@ -77,7 +86,7 @@ export class DeviceServicesTransport implements ChannelTransport {
   }
 
   send(event: unknown) {
-    if (!isServiceEvent(event)) {
+    if (!isServiceEvent(event) && (event as ChannelEventLike)?.type !== STORY_INDEX_INVALIDATED) {
       return;
     }
 
@@ -289,7 +298,25 @@ export interface DocgenServer {
   receive(event: unknown): void;
   /** Settles with whether the hub started: false when the project didn't opt in. */
   ready: Promise<boolean>;
+  /**
+   * The hub's story index, the one `core/docgen` reads, once the hub has started. Undefined when it
+   * didn't start. Rejects when the stories can't be indexed.
+   */
+  getIndex(): Promise<StoryIndex | undefined>;
 }
+
+type StoryIndexGeneratorLike = { getIndex(): Promise<StoryIndex> };
+
+/**
+ * `registerIndexJsonRoute` and `experimental_devServer` take the dev server's Polka app to add
+ * routes to. The channel server serves `/index.json` itself, so the hub hands them one that keeps
+ * nothing.
+ */
+const noRoutesApp = {
+  use() {
+    return noRoutesApp;
+  },
+};
 
 const HUB_STARTED = Symbol.for('storybook.react-native.docgenServer.started');
 
@@ -307,11 +334,18 @@ const MAX_PENDING_EVENTS = 500;
  * server's websocket server. The `beforeAll` of the device's preview registers `core/docgen` as a
  * leaf when `FEATURES.docgenServer` is set, so its queries are answered from here.
  *
+ * Like Storybook's dev server, the hub also keeps the story index current: it watches the story
+ * files with `registerIndexJsonRoute`, which invalidates the index and emits
+ * `STORY_INDEX_INVALIDATED` when one is added, changed or removed, and it applies the
+ * `experimental_devServer` preset, which subscribes `core/docgen` to that event so components whose
+ * stories changed are extracted again. The devices load the hub's index from `/index.json`.
+ *
  * Events a device sends before the hub has loaded are kept and handed over once it has.
  */
 export function startDocgenServer({ wss, configPath }: DocgenServerOptions): DocgenServer {
   const transport = new DeviceServicesTransport(wss);
   let pending: unknown[] | undefined = [];
+  let generator: Promise<StoryIndexGeneratorLike> | undefined;
 
   const ready = (async () => {
     if (!(await isDocgenServerEnabled(configPath))) {
@@ -327,18 +361,42 @@ export function startDocgenServer({ wss, configPath }: DocgenServerOptions): Doc
       state[HUB_STARTED] = true;
 
       // Required only once the project opted in: it is the whole of Storybook's server.
-      const { experimental_loadStorybook, getService } =
+      const { experimental_loadStorybook, getService, registerIndexJsonRoute } =
         require('storybook/internal/core-server') as typeof import('storybook/internal/core-server');
+      const { normalizeStories } =
+        require('storybook/internal/common') as typeof import('storybook/internal/common');
 
       const channel = new Channel({ transport, async: true });
 
-      await experimental_loadStorybook({ configDir: configPath, channel });
+      const { presets } = await experimental_loadStorybook({ configDir: configPath, channel });
+
+      const workingDir = process.cwd();
+      const storyIndexGeneratorPromise = presets.apply('storyIndexGenerator');
+      // A generator that fails to start is reported by `getIndex`, so `/index.json` answers 500.
+      storyIndexGeneratorPromise.catch(() => undefined);
+      generator = storyIndexGeneratorPromise;
+      const normalizedStories = normalizeStories(await presets.apply('stories'), {
+        configDir: configPath,
+        workingDir,
+      });
+
+      type IndexJsonRouteOptions = Parameters<typeof registerIndexJsonRoute>[0];
+      registerIndexJsonRoute({
+        app: noRoutesApp as unknown as IndexJsonRouteOptions['app'],
+        storyIndexGeneratorPromise,
+        normalizedStories,
+        channel,
+        workingDir,
+        configDir: configPath,
+      });
+
+      await presets.apply('experimental_devServer', noRoutesApp as never);
 
       try {
         const docgen = getService('core/docgen', {
           internal: true,
         }) as unknown as DocgenServiceLike;
-        watchDocgenSources({ channel, docgen });
+        watchDocgenSources({ channel, docgen, workingDir });
         console.log(
           '[Storybook] Docgen server running: Controls read props from server-side docgen.'
         );
@@ -381,5 +439,12 @@ export function startDocgenServer({ wss, configPath }: DocgenServerOptions): Doc
       transport.receive(event);
     },
     ready,
+    async getIndex() {
+      if (!(await ready) || !generator) {
+        return undefined;
+      }
+
+      return (await generator).getIndex();
+    },
   };
 }

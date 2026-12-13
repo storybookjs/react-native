@@ -8,6 +8,7 @@ By default the Controls panel learns a component's props from `__docgenInfo`, wh
 
 - No Babel plugin is needed for controls, and the plugin's cost is gone from every bundle.
 - When you change a component's props, the Controls panel follows without a reload.
+- The device lists the stories from the same story index the server reads docgen from, and it follows new, renamed and removed story files while Metro runs.
 
 ## Turning it on
 
@@ -54,12 +55,25 @@ React Native Storybook has no Storybook dev server, so with `docgenServer` on, t
 3. The Controls panel waits for the selected story to render, then asks for the docgen of its component and merges it with the story's `argTypes` the same way Storybook's web Controls panel does. Story `argTypes` still win over docgen.
 4. The channel server watches the files each component's docgen was read from and extracts it again when one changes. The new props reach the device without a reload.
 
+### The story index
+
+Like Storybook's dev server, the channel server keeps a story index and keeps it current. It watches the folders in `stories`, and when a story file is added, changed or removed it updates its index and emits `STORY_INDEX_INVALIDATED` to the devices. Components whose stories changed, left the index or came back are extracted again.
+
+The device takes its story index from the channel server's `/index.json` rather than building its own, and takes it again on each `STORY_INDEX_INVALIDATED`, as Storybook's web preview does. So the device, docgen and the MCP tools read the same index. The device reconciles it with the stories in its bundle:
+
+- An entry is listed once the bundle has its story. Metro sends a new story file a moment after the server has indexed it, and the entry shows up with the hot update.
+- Stories in files the server's index doesn't list stay listed from the bundle. Storybook's indexer reads story files without running them, and skips files it can't read that way.
+- Docs entries are left out, as there are no docs on the device.
+- The entries are sorted by `storySorts` from `main`, as before.
+
+When the channel server can't be reached, the device lists the stories in its bundle.
+
 When nothing answers (the channel server isn't running, or it was started without the flag), the panel falls back to the story's `argTypes` and args after a short timeout.
 
 ## Limitations
 
 - **Metro and Re.Pack only, with websockets.** The docgen runs in the process that runs the channel server.
-- **New story files or renamed titles** need a Metro restart before docgen finds their components; until then the panel shows the story's own `argTypes`.
+- **Story files under `node_modules`** aren't in the server's index, as Storybook's indexer skips them. Their stories are still listed from the bundle, but docgen can't find their components.
 - **Props from other packages** (`node_modules`) are read but not watched for changes.
 - **Story `argTypes` read elsewhere on the device** (by other addons, say) no longer have controls inferred, as with Storybook's own `docgenServer`. The built-in Controls panel infers them itself.
 - **Polyfills.** Hermes lacks `structuredClone` and `crypto.getRandomValues`, which the open-service runtime needs. With the flag on, Storybook installs fallbacks for them when they're missing. The `crypto.getRandomValues` fallback uses `Math.random` and is not cryptographically secure; if your app needs secure random values, install `react-native-get-random-values` so the fallback isn't used.

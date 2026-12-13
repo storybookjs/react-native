@@ -2,7 +2,7 @@
 
 import { EventEmitter } from 'node:events';
 import type { FSWatcher } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, get } from 'node:http';
 import * as path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { WebSocket, type WebSocketServer } from 'ws';
@@ -11,19 +11,50 @@ import type { Channel } from 'storybook/internal/channels';
 const mockLoadMainConfig = jest.fn();
 const mockLoadStorybook = jest.fn();
 const mockGetService = jest.fn();
+const mockRegisterIndexJsonRoute = jest.fn();
+const mockBuildIndex = jest.fn();
 
 jest.mock('storybook/internal/common', () => ({
   loadMainConfig: (...args: unknown[]) => mockLoadMainConfig(...args),
+  normalizeStories: (stories: string[]) => stories.map((directory) => ({ directory })),
 }));
 
 jest.mock('storybook/internal/core-server', () => ({
   experimental_loadStorybook: (...args: unknown[]) => mockLoadStorybook(...args),
   getService: (...args: unknown[]) => mockGetService(...args),
+  registerIndexJsonRoute: (...args: unknown[]) => mockRegisterIndexJsonRoute(...args),
 }));
 
 jest.mock('./buildIndex', () => ({
-  buildIndex: jest.fn(async () => ({ entries: {} })),
+  buildIndex: (...args: unknown[]) => mockBuildIndex(...args),
 }));
+
+const hubIndex = {
+  v: 5,
+  entries: {
+    'button--basic': {
+      type: 'story',
+      id: 'button--basic',
+      importPath: './Button.stories.tsx',
+      componentPath: './Button.tsx',
+    },
+  },
+};
+
+/** The presets `experimental_loadStorybook` returns, for the presets the hub applies. */
+const fakePresets = (index: unknown = hubIndex) => {
+  const apply = jest.fn(async (name: string, value?: unknown) => {
+    switch (name) {
+      case 'storyIndexGenerator':
+        return { getIndex: async () => index };
+      case 'stories':
+        return ['../components'];
+      default:
+        return value;
+    }
+  });
+  return { apply };
+};
 
 const {
   DeviceServicesTransport,
@@ -47,6 +78,8 @@ beforeEach(() => {
   mockLoadMainConfig.mockReset();
   mockLoadStorybook.mockReset();
   mockGetService.mockReset();
+  mockRegisterIndexJsonRoute.mockReset();
+  mockBuildIndex.mockReset().mockResolvedValue({ v: 5, entries: {} });
   delete (globalThis as any)[HUB_STARTED];
 });
 
@@ -78,6 +111,19 @@ describe('DeviceServicesTransport', () => {
 
     expect(open.send).toHaveBeenCalledWith(JSON.stringify(event));
     expect(closed.send).not.toHaveBeenCalled();
+  });
+
+  it('sends STORY_INDEX_INVALIDATED, so the devices load the index again', () => {
+    const client = createClient();
+    const transport = new DeviceServicesTransport(fakeWss([client]));
+
+    transport.send({ type: 'storyIndexInvalidated', args: [], from: 'hub' });
+
+    expect(JSON.parse(client.send.mock.calls[0][0])).toEqual({
+      type: 'storyIndexInvalidated',
+      args: [],
+      from: 'hub',
+    });
   });
 
   it('leaves other events to the relay', () => {
@@ -230,7 +276,44 @@ describe('startDocgenServer', () => {
     hub.receive({ type: 'services:sync-request', args: [] });
 
     await expect(hub.ready).resolves.toBe(false);
+    await expect(hub.getIndex()).resolves.toBeUndefined();
     expect(mockLoadStorybook).not.toHaveBeenCalled();
+    expect(mockRegisterIndexJsonRoute).not.toHaveBeenCalled();
+  });
+
+  it("keeps the story index current as Storybook's dev server does", async () => {
+    mockLoadMainConfig.mockResolvedValue({ features: { docgenServer: true } });
+    const presets = fakePresets();
+    let hubChannel: Channel | undefined;
+    mockLoadStorybook.mockImplementation(async ({ channel }: { channel: Channel }) => {
+      hubChannel = channel;
+      return { presets };
+    });
+    mockGetService.mockReturnValue({
+      queries: { docgenForAllComponents: { get: () => ({}) } },
+      commands: { extractDocgen: jest.fn() },
+    });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+
+    const hub = startDocgenServer({ wss: fakeWss([]), configPath: '/config' });
+
+    await expect(hub.ready).resolves.toBe(true);
+    // The story files are watched, invalidating the index and emitting `STORY_INDEX_INVALIDATED`.
+    expect(mockRegisterIndexJsonRoute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channel: hubChannel,
+        configDir: '/config',
+        workingDir: process.cwd(),
+        normalizedStories: [{ directory: '../components' }],
+      })
+    );
+    const [{ storyIndexGeneratorPromise }] = mockRegisterIndexJsonRoute.mock.calls[0];
+    await expect((await storyIndexGeneratorPromise).getIndex()).resolves.toBe(hubIndex);
+    // `experimental_devServer` subscribes `core/docgen` to that event.
+    expect(presets.apply).toHaveBeenCalledWith('experimental_devServer', expect.anything());
+    await expect(hub.getIndex()).resolves.toBe(hubIndex);
+
+    log.mockRestore();
   });
 
   it('loads Storybook on a channel over the websocket server', async () => {
@@ -240,7 +323,7 @@ describe('startDocgenServer', () => {
     mockLoadStorybook.mockImplementation(async ({ channel }: { channel: Channel }) => {
       hubChannel = channel;
       channel.on('services:sync-request', (request: unknown) => requests.push(request));
-      return {};
+      return { presets: fakePresets() };
     });
     mockGetService.mockImplementation(() => {
       throw new Error('core/docgen is not registered');
@@ -299,6 +382,16 @@ describe('createChannelServer with the docgen server', () => {
     return address.port;
   }
 
+  // Not `fetch`: its keep-alive sockets outlive the test.
+  const getJson = (url: string) =>
+    new Promise<unknown>((resolve, reject) => {
+      get(url, { agent: false }, (res) => {
+        let body = '';
+        res.on('data', (chunk) => (body += chunk));
+        res.on('end', () => resolve(JSON.parse(body)));
+      }).on('error', reject);
+    });
+
   const connect = async (port: number) => {
     const ws = new WebSocket(`ws://127.0.0.1:${port}`);
     const messages: any[] = [];
@@ -316,14 +409,16 @@ describe('createChannelServer with the docgen server', () => {
   it('answers a device and keeps relaying its events to the other devices', async () => {
     mockLoadMainConfig.mockResolvedValue({ features: { docgenServer: true } });
     let loaded!: () => void;
+    let hubChannel!: Channel;
     const hubLoaded = new Promise<void>((resolve) => (loaded = resolve));
     mockLoadStorybook.mockImplementation(async ({ channel }: { channel: Channel }) => {
       // A stand-in for the `core/docgen` hub: it answers each sync request.
       channel.on('services:sync-request', (request: { serviceId: string }) => {
         channel.emit('services:sync-reply', { serviceId: request.serviceId, state: {} });
       });
+      hubChannel = channel;
       loaded();
-      return {};
+      return { presets: fakePresets() };
     });
     mockGetService.mockReturnValue({
       queries: { docgenForAllComponents: { get: () => ({}) } },
@@ -353,9 +448,35 @@ describe('createChannelServer with the docgen server', () => {
       expect.objectContaining(reply),
     ]);
 
+    // `/index.json` serves the hub's index, which `core/docgen` reads too.
+    await expect(getJson(`http://127.0.0.1:${port}/index.json`)).resolves.toEqual(hubIndex);
+    expect(mockBuildIndex).not.toHaveBeenCalled();
+
+    // A story file changed: every device is told to load the index again.
+    hubChannel.emit('storyIndexInvalidated');
+    await delay(50);
+    expect(device.messages.at(-1)).toMatchObject({ type: 'storyIndexInvalidated' });
+    expect(otherDevice.messages.at(-1)).toMatchObject({ type: 'storyIndexInvalidated' });
+
     device.ws.close();
     otherDevice.ws.close();
     await new Promise((resolve) => wss?.close(resolve));
     log.mockRestore();
+  });
+
+  it('serves the index built from the story files when the project did not opt in', async () => {
+    mockLoadMainConfig.mockResolvedValue({ features: {} });
+    const builtIndex = { v: 5, entries: { 'local--story': { id: 'local--story' } } };
+    mockBuildIndex.mockResolvedValue(builtIndex);
+
+    const port = await getFreePort();
+    const wss = createChannelServer({ port, host: '127.0.0.1', configPath: '/config' });
+    await delay(50);
+
+    await expect(getJson(`http://127.0.0.1:${port}/index.json`)).resolves.toEqual(builtIndex);
+    expect(mockBuildIndex).toHaveBeenCalledWith({ configPath: '/config' });
+    expect(mockLoadStorybook).not.toHaveBeenCalled();
+
+    await new Promise((resolve) => wss?.close(resolve));
   });
 });

@@ -69,12 +69,14 @@ interface ChannelServerOptions {
  * - WebSocket: broadcasts all received messages to all connected clients
  * - POST /send-event: sends an event to all WebSocket clients
  * - POST /select-story-sync/{storyId}: sets the current story and waits for a storyRendered event
- * - GET /index.json: returns the story index built from story files
+ * - GET /index.json: returns the story index built from story files (the hub's index when the open
+ *   service hub runs, see below)
  * - POST /mcp: MCP endpoint for AI agent integration (when experimental_mcp option is enabled)
  *
  * When the main config sets `features.docgenServer: true` and WebSockets are enabled, the server is
  * also the hub for Storybook's open services (see `startDocgenServer`), which answers the devices'
- * docgen queries for the Controls panel.
+ * docgen queries for the Controls panel. It then keeps the story index current as story files change
+ * and tells the devices to load it again, so `/index.json` serves its index.
  *
  * @param options - Configuration options for the channel server.
  * @param options.port - The port to listen on.
@@ -103,11 +105,16 @@ export function createChannelServer({
 
   const httpServer = secured ? createHttpsServer(ssl) : createHttpServer();
   const wss = websockets ? new WebSocketServer({ server: httpServer }) : null;
-  const mcpServer = experimental_mcp ? createMcpHandler(configPath, wss ?? undefined) : null;
-  const selectStorySyncEndpoint = wss ? createSelectStorySyncEndpoint(wss) : null;
   // Started once the server listens, so a server that can't bind its port (another Metro instance
   // already runs one) doesn't take the process's one open-service hub.
   let docgenServer: DocgenServer | null = null;
+  // The hub's index when it runs, so the devices, the MCP tools and docgen read the same one.
+  const getIndex = async () =>
+    (await docgenServer?.getIndex()) ?? (await buildIndex({ configPath }));
+  const mcpServer = experimental_mcp
+    ? createMcpHandler(configPath, wss ?? undefined, getIndex)
+    : null;
+  const selectStorySyncEndpoint = wss ? createSelectStorySyncEndpoint(wss) : null;
 
   httpServer.on('request', async (req: IncomingMessage, res: ServerResponse) => {
     const protocol = 'encrypted' in req.socket && req.socket.encrypted ? 'https' : 'http';
@@ -121,7 +128,7 @@ export function createChannelServer({
 
     if (req.method === 'GET' && requestUrl.pathname === '/index.json') {
       try {
-        const index = await buildIndex({ configPath });
+        const index = await getIndex();
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(index));
