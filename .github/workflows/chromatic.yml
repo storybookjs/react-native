@@ -35,7 +35,23 @@ jobs:
       - name: Build packages
         working-directory: .
         run: pnpm build
+      # The native build only depends on what the Expo fingerprint covers, so
+      # PRs that change only JS reuse a cached storybook.app and swap in a new
+      # JS bundle instead of compiling everything again.
+      - name: Fingerprint native project
+        id: fingerprint
+        run: echo "key=chromatic-ios-$(node scripts/chromatic-native.mjs fingerprint ios)-cli$(pnpm exec chromatic --version)" >> "$GITHUB_OUTPUT"
+      - name: Restore cached storybook.app
+        id: native-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: examples/expo-new-wrapper-example/native-cache/storybook.app
+          key: ${{ steps.fingerprint.outputs.key }}
+      - name: Repack cached storybook.app
+        if: steps.native-cache.outputs.cache-hit == 'true'
+        run: node scripts/chromatic-native.mjs repack ios native-cache/storybook.app build/storybook.app
       - name: Cache CocoaPods
+        if: steps.native-cache.outputs.cache-hit != 'true'
         uses: actions/cache@v5
         with:
           path: ~/Library/Caches/CocoaPods
@@ -45,10 +61,12 @@ jobs:
       # Chromatic runs prebuild too, but only logs it to a file. Running it here
       # first shows CocoaPods output and errors in the job log.
       - name: Prebuild iOS project
+        if: steps.native-cache.outputs.cache-hit != 'true'
         run: npx expo prebuild --platform ios
         env:
           STORYBOOK_ENABLED: "true"
       - name: Build storybook.app
+        if: steps.native-cache.outputs.cache-hit != 'true'
         run: pnpm exec chromatic react-native-build --platform=ios --output-dir=build
       - name: Upload build log
         if: failure()
@@ -57,6 +75,15 @@ jobs:
           name: storybook-ios-build-log
           path: examples/expo-new-wrapper-example/build/*.log
           retention-days: 7
+      - name: Prepare storybook.app for caching
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: mkdir -p native-cache && cp -R build/storybook.app native-cache/
+      - name: Cache storybook.app
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: examples/expo-new-wrapper-example/native-cache/storybook.app
+          key: ${{ steps.fingerprint.outputs.key }}
       # Artifact uploads drop file permissions, so keep the .app bundle in a tarball
       - name: Archive storybook.app
         run: tar -czf build/storybook-ios.tar.gz -C build storybook.app
@@ -91,7 +118,20 @@ jobs:
       - name: Build packages
         working-directory: .
         run: pnpm build
+      - name: Fingerprint native project
+        id: fingerprint
+        run: echo "key=chromatic-android-$(node scripts/chromatic-native.mjs fingerprint android)-cli$(pnpm exec chromatic --version)" >> "$GITHUB_OUTPUT"
+      - name: Restore cached storybook.apk
+        id: native-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: examples/expo-new-wrapper-example/native-cache/storybook.apk
+          key: ${{ steps.fingerprint.outputs.key }}
+      - name: Repack cached storybook.apk
+        if: steps.native-cache.outputs.cache-hit == 'true'
+        run: node scripts/chromatic-native.mjs repack android native-cache/storybook.apk build/storybook.apk
       - name: Build storybook.apk
+        if: steps.native-cache.outputs.cache-hit != 'true'
         run: pnpm exec chromatic react-native-build --platform=android --output-dir=build
       - name: Upload build log
         if: failure()
@@ -100,6 +140,15 @@ jobs:
           name: storybook-android-build-log
           path: examples/expo-new-wrapper-example/build/*.log
           retention-days: 7
+      - name: Prepare storybook.apk for caching
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: mkdir -p native-cache && cp build/storybook.apk native-cache/
+      - name: Cache storybook.apk
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: examples/expo-new-wrapper-example/native-cache/storybook.apk
+          key: ${{ steps.fingerprint.outputs.key }}
       - uses: actions/upload-artifact@v6
         with:
           name: storybook-android
