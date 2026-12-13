@@ -63,6 +63,15 @@ them: it swaps the entry to `.rnstorybook/index.tsx`, writes the websocket host 
 Run `pnpm build` at the repo root first so the workspace packages are built. The
 `Chromatic` GitHub workflow builds iOS and Android in parallel and uploads both.
 
+The workflow caches `storybook.app` and `storybook.apk` under an
+[Expo fingerprint](https://docs.expo.dev/versions/latest/sdk/fingerprint/) of the
+native project. When a change only touches JS, it skips the native compile and runs
+`node scripts/chromatic-native.mjs repack <ios|android> <cached app> <output>`, which
+bundles the JS with the same environment Chromatic uses and swaps it into the cached
+app with [`@expo/repack-app`](https://github.com/expo/repack-app). Changing native
+dependencies, config plugins or the app config changes the fingerprint and triggers a
+full build.
+
 ## Migration notes
 
 Compared to the old `@storybook/react-native/metro/withStorybook`, two patterns

@@ -49,6 +49,8 @@
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@dannyhw/rozenite-storybook": "0.0.2",
+    "@expo/fingerprint": "0.21.10",
+    "@expo/repack-app": "0.10.4",
     "@rozenite/metro": "^1.13.0",
     "@testing-library/react-native": "14.0.0-beta.0",
     "@types/react": "~19.3.0",
