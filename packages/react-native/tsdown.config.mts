@@ -45,6 +45,7 @@ export default defineConfig((options) => {
       'src/stub.tsx',
       'src/node.ts',
       'src/controls/index.ts',
+      'src/metro/docgenHub.ts',
     ],
     format: ['cjs'],
     fixedExtension: false,

@@ -15,4 +15,12 @@ module.exports = {
     const { experimental_docgenProvider } = await loadReactPreset();
     return experimental_docgenProvider(existing, options);
   },
+  // Asked by the docgen hub when it starts: whether a TypeScript that React's docgen can use
+  // resolves (Storybook warns about the one it found when not). It forwards React's
+  // `isDocgenProviderEnabled` under another name, as that name would also turn `docgenServer` on by
+  // default for Storybook CLI commands run on this config.
+  experimental_reactNativeDocgenReady: async (existing, options) => {
+    const { isDocgenProviderEnabled } = await loadReactPreset();
+    return isDocgenProviderEnabled(existing, options);
+  },
 };

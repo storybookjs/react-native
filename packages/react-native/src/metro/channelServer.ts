@@ -73,10 +73,10 @@ interface ChannelServerOptions {
  *   service hub runs, see below)
  * - POST /mcp: MCP endpoint for AI agent integration (when experimental_mcp option is enabled)
  *
- * When the main config sets `features.docgenServer: true` and WebSockets are enabled, the server is
- * also the hub for Storybook's open services (see `startDocgenServer`), which answers the devices'
- * docgen queries for the Controls panel. It then keeps the story index current as story files change
- * and tells the devices to load it again, so `/index.json` serves its index.
+ * When the main config sets `features.docgenServer: true` and WebSockets are enabled, the server also
+ * starts the hub for Storybook's open services in a child process (see `startDocgenServer`), which
+ * answers the devices' docgen queries for the Controls panel. The hub keeps the story index current
+ * as story files change and tells the devices to load it again, so `/index.json` serves its index.
  *
  * @param options - Configuration options for the channel server.
  * @param options.port - The port to listen on.
