@@ -1,0 +1,118 @@
+name: Chromatic
+
+on:
+  push:
+    branches:
+      - next
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: chromatic-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: examples/expo-new-wrapper-example
+
+jobs:
+  build-ios:
+    name: Build iOS Storybook
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+      - name: Set node version
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: "pnpm"
+      - name: Install
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+      - name: Build packages
+        working-directory: .
+        run: pnpm build
+      - name: Cache CocoaPods
+        uses: actions/cache@v5
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pods-${{ runner.os }}-
+      - name: Build storybook.app
+        run: pnpm exec chromatic react-native-build --platform=ios --output-dir=build
+      # Artifact uploads drop file permissions, so keep the .app bundle in a tarball
+      - name: Archive storybook.app
+        run: tar -czf build/storybook-ios.tar.gz -C build storybook.app
+      - uses: actions/upload-artifact@v6
+        with:
+          name: storybook-ios
+          path: examples/expo-new-wrapper-example/build/storybook-ios.tar.gz
+          retention-days: 1
+
+  build-android:
+    name: Build Android Storybook
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+      - name: Set node version
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: "pnpm"
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 17
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+      - name: Install
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+      - name: Build packages
+        working-directory: .
+        run: pnpm build
+      - name: Build storybook.apk
+        run: pnpm exec chromatic react-native-build --platform=android --output-dir=build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: storybook-android
+          path: examples/expo-new-wrapper-example/build/storybook.apk
+          retention-days: 1
+
+  chromatic:
+    name: Upload to Chromatic
+    needs: [build-ios, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+      - name: Set node version
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: "pnpm"
+      - name: Install
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v7
+        with:
+          name: storybook-ios
+          path: examples/expo-new-wrapper-example/storybook-static
+      - name: Extract storybook.app
+        run: tar -xzf storybook-static/storybook-ios.tar.gz -C storybook-static && rm storybook-static/storybook-ios.tar.gz
+      - uses: actions/download-artifact@v7
+        with:
+          name: storybook-android
+          path: examples/expo-new-wrapper-example/storybook-static
+      - name: Run Chromatic
+        run: pnpm exec chromatic -d storybook-static --exit-zero-on-changes

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://www.chromatic.com/config-file.schema.json",
+  "projectToken": "chpt_bde5bd961a88e3f",
+  "exitZeroOnChanges": true,
+  "reactNative": {
+    "excludeStoryIds": ["perftesting-*"]
+  }
+}

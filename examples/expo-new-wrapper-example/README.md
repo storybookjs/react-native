@@ -44,6 +44,25 @@ not in the bundle because nothing imports it.
   renders.
 - `pnpm check` — TypeScript check.
 
+## Visual tests with Chromatic
+
+This example is set up for [Chromatic's React Native visual testing](https://www.chromatic.com/docs/react-native).
+`chromatic.config.json` holds the project token.
+
+- `pnpm chromatic` builds a release `storybook.apk` and simulator `storybook.app`,
+  uploads them, and runs the snapshots on Chromatic's emulator and simulator.
+- `pnpm chromatic:build --platform android` (or `ios`) only builds the artifacts into
+  `storybook-static/`. Upload them later with `pnpm chromatic -d storybook-static`.
+
+No app code is specific to Chromatic. The Chromatic CLI builds with
+`STORYBOOK_ENABLED=true`, `STORYBOOK_DISABLE_UI=true`, `STORYBOOK_SERVER=false` and a
+`STORYBOOK_WS_HOST` that points at its capture server. `withStorybook` reads all of
+them: it swaps the entry to `.rnstorybook/index.tsx`, writes the websocket host into
+`storybook.requires.ts`, hides the on-device UI and skips the local channel server.
+
+Run `pnpm build` at the repo root first so the workspace packages are built. The
+`Chromatic` GitHub workflow builds iOS and Android in parallel and uploads both.
+
 ## Migration notes
 
 Compared to the old `@storybook/react-native/metro/withStorybook`, two patterns
