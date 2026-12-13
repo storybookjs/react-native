@@ -124,6 +124,11 @@ jobs:
       - name: Install
         working-directory: .
         run: pnpm install --frozen-lockfile
+      # Chromatic evaluates .rnstorybook/main.ts to list the stories, which
+      # imports the built @storybook/react-native package
+      - name: Build packages
+        working-directory: .
+        run: pnpm build
       - uses: actions/download-artifact@v7
         with:
           name: storybook-ios
