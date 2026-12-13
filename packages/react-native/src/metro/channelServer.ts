@@ -4,6 +4,7 @@ import { createServer as createHttpsServer } from 'node:https';
 import { buildIndex } from './buildIndex';
 import { createMcpHandler } from './mcpServer';
 import { createSelectStorySyncEndpoint, SELECT_STORY_SYNC_ROUTE } from './selectStorySyncEndpoint';
+import { startDocgenServer, type DocgenServer } from './docgenServer';
 
 interface ChannelServerSecureOptions {
   ca?: string | Buffer | Array<string | Buffer>;
@@ -71,6 +72,10 @@ interface ChannelServerOptions {
  * - GET /index.json: returns the story index built from story files
  * - POST /mcp: MCP endpoint for AI agent integration (when experimental_mcp option is enabled)
  *
+ * When the main config sets `features.docgenServer: true` and WebSockets are enabled, the server is
+ * also the hub for Storybook's open services (see `startDocgenServer`), which answers the devices'
+ * docgen queries for the Controls panel.
+ *
  * @param options - Configuration options for the channel server.
  * @param options.port - The port to listen on.
  * @param options.host - The host to bind to.
@@ -100,6 +105,9 @@ export function createChannelServer({
   const wss = websockets ? new WebSocketServer({ server: httpServer }) : null;
   const mcpServer = experimental_mcp ? createMcpHandler(configPath, wss ?? undefined) : null;
   const selectStorySyncEndpoint = wss ? createSelectStorySyncEndpoint(wss) : null;
+  // Started once the server listens, so a server that can't bind its port (another Metro instance
+  // already runs one) doesn't take the process's one open-service hub.
+  let docgenServer: DocgenServer | null = null;
 
   httpServer.on('request', async (req: IncomingMessage, res: ServerResponse) => {
     const protocol = 'encrypted' in req.socket && req.socket.encrypted ? 'https' : 'http';
@@ -208,6 +216,7 @@ export function createChannelServer({
         try {
           const json = JSON.parse(data.toString());
           selectStorySyncEndpoint?.onSocketMessage(json, ws);
+          docgenServer?.receive(json);
 
           const msg = JSON.stringify(json);
 
@@ -241,6 +250,10 @@ export function createChannelServer({
   httpServer.listen(port, host, () => {
     const protocol = wss ? (secured ? 'WSS' : 'WebSocket') : secured ? 'HTTPS' : 'HTTP';
     console.log(`${protocol} server listening on ${host ?? 'localhost'}:${port}`);
+
+    if (wss) {
+      docgenServer = startDocgenServer({ wss, configPath });
+    }
   });
 
   // by default keepNodeProcessAlive is false to make sure we don't cause bundling to hang

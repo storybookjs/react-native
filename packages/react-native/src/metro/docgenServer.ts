@@ -1,0 +1,385 @@
+import { watch, type FSWatcher } from 'node:fs';
+import * as path from 'node:path';
+import type { WebSocketServer } from 'ws';
+import { WebSocket } from 'ws';
+import { Channel, type ChannelHandler, type ChannelTransport } from 'storybook/internal/channels';
+import type { DocgenPayload } from 'storybook/internal/types';
+
+/**
+ * Storybook's open services talk over these channel events (`services:sync-request`,
+ * `services:entry`, `services:command-invoke`, ...). The hub only takes and sends these, so the rest
+ * of the channel traffic between devices keeps going through the channel server's relay alone.
+ */
+const SERVICE_EVENT_PREFIX = 'services:';
+
+const DOCGEN_SERVICE_ID = 'core/docgen';
+
+type ChannelEventLike = { type: string; args?: unknown[]; from?: string };
+
+export function isServiceEvent(event: unknown): event is ChannelEventLike {
+  return (
+    typeof event === 'object' &&
+    event !== null &&
+    typeof (event as ChannelEventLike).type === 'string' &&
+    (event as ChannelEventLike).type.startsWith(SERVICE_EVENT_PREFIX)
+  );
+}
+
+/**
+ * The device's `WebsocketTransport` serializes with telejson, which writes `undefined` as the string
+ * `'_undefined_'`. Service payloads are plain data, so that is the only marker that needs undoing
+ * before the service runtime validates them.
+ */
+export function reviveUndefined<T>(value: T, seen = new Set<unknown>()): T {
+  if (value === '_undefined_') {
+    return undefined as T;
+  }
+
+  if (typeof value !== 'object' || value === null || seen.has(value)) {
+    return value;
+  }
+
+  seen.add(value);
+
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => {
+      value[index] = reviveUndefined(item, seen);
+    });
+  } else {
+    for (const [key, item] of Object.entries(value)) {
+      (value as Record<string, unknown>)[key] = reviveUndefined(item, seen);
+    }
+  }
+
+  return value;
+}
+
+/**
+ * A channel transport over the channel server's websocket server, like the one Storybook's dev
+ * server uses: what the hub emits goes to every connected device, and what a device sends reaches
+ * the hub's listeners through {@link DeviceServicesTransport.receive}.
+ */
+export class DeviceServicesTransport implements ChannelTransport {
+  private handler?: ChannelHandler;
+
+  constructor(private readonly wss: WebSocketServer) {}
+
+  setHandler(handler: ChannelHandler) {
+    this.handler = handler;
+  }
+
+  receive(event: unknown) {
+    if (!isServiceEvent(event)) {
+      return;
+    }
+
+    this.handler?.(reviveUndefined(event) as Parameters<ChannelHandler>[0]);
+  }
+
+  send(event: unknown) {
+    if (!isServiceEvent(event)) {
+      return;
+    }
+
+    const data = JSON.stringify(event);
+
+    this.wss.clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(data);
+      }
+    });
+  }
+}
+
+/**
+ * Whether the project opted in, with `features.docgenServer: true` in its main config. A main config
+ * that can't be read counts as not opted in; the requires generator reports that error already.
+ */
+export async function isDocgenServerEnabled(configPath: string): Promise<boolean> {
+  try {
+    const { loadMainConfig } =
+      require('storybook/internal/common') as typeof import('storybook/internal/common');
+    const main = await loadMainConfig({ configDir: configPath });
+
+    // Like the requires generator, which copies the flags onto the device, only a plain object counts.
+    const { features } = main;
+    return typeof features === 'object' && features !== null && features.docgenServer === true;
+  } catch {
+    return false;
+  }
+}
+
+type DocgenServiceLike = {
+  queries: {
+    docgenForAllComponents: {
+      get(input: { detail: 'basic' }): Record<string, DocgenPayload & { detail?: string }>;
+    };
+  };
+  commands: {
+    extractDocgen(input: { id: string; detail?: 'basic' }): Promise<unknown>;
+  };
+};
+
+type ComponentMetaLike = {
+  filePath?: string;
+  props?: Record<
+    string,
+    { declarations?: Array<{ fileName?: string }>; parent?: { fileName?: string } }
+  >;
+};
+
+/**
+ * The files a component's docgen was read from: the component file and every file that declares one
+ * of its props (an imported props type, say). Files in `node_modules` are left out.
+ */
+export function getDocgenSourceFiles(payload: DocgenPayload, workingDir: string): string[] {
+  const files = new Set<string>();
+  const add = (file: unknown) => {
+    if (typeof file === 'string' && file.length > 0) {
+      files.add(path.resolve(workingDir, file));
+    }
+  };
+
+  add(payload.path);
+
+  const meta = (payload as { reactComponentMeta?: ComponentMetaLike }).reactComponentMeta;
+  add(meta?.filePath);
+
+  for (const prop of Object.values(meta?.props ?? {})) {
+    add(prop.parent?.fileName);
+    prop.declarations?.forEach((declaration) => add(declaration.fileName));
+  }
+
+  return [...files].filter((file) => !file.split(path.sep).includes('node_modules'));
+}
+
+/**
+ * Keeps docgen current while the hub runs.
+ *
+ * Storybook's dev server refreshes docgen from its builder's module graph, which React Native
+ * doesn't have. Instead this watches the files each extracted component was read from and extracts
+ * the component again when one of them changes. The new payload reaches the devices as a service
+ * update, so the Controls panel follows prop changes without a reload.
+ *
+ * Directories are watched rather than files, so editors that save by replacing the file are seen too.
+ */
+export function watchDocgenSources({
+  channel,
+  docgen,
+  workingDir = process.cwd(),
+  debounceMs = 100,
+  watchDirectory = (dir: string, listener: (filename: string | null) => void): FSWatcher =>
+    watch(dir, { persistent: false }, (_event, filename) => listener(filename)),
+}: {
+  channel: Pick<Channel, 'on'>;
+  docgen: DocgenServiceLike;
+  workingDir?: string;
+  debounceMs?: number;
+  watchDirectory?: (dir: string, listener: (filename: string | null) => void) => FSWatcher;
+}) {
+  const componentsByFile = new Map<string, Set<string>>();
+  const watchers = new Map<string, FSWatcher>();
+  const changedFiles = new Set<string>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const extractChanged = () => {
+    timer = undefined;
+    const stored = docgen.queries.docgenForAllComponents.get({ detail: 'basic' });
+    const ids = new Set<string>();
+
+    for (const file of changedFiles) {
+      componentsByFile.get(file)?.forEach((id) => ids.add(id));
+    }
+    changedFiles.clear();
+
+    for (const id of ids) {
+      // Extract again at the detail that is stored, so a basic listing doesn't turn into a full one.
+      const input = stored[id]?.detail === 'basic' ? { id, detail: 'basic' as const } : { id };
+      docgen.commands.extractDocgen(input).catch(() => {
+        // The component may have been removed or renamed; the next query reports that.
+      });
+    }
+  };
+
+  const onDirectoryChange = (dir: string, filename: string | null) => {
+    if (!filename) {
+      return;
+    }
+
+    const file = path.join(dir, filename);
+
+    if (!componentsByFile.has(file)) {
+      return;
+    }
+
+    changedFiles.add(file);
+
+    if (timer === undefined) {
+      timer = setTimeout(extractChanged, debounceMs);
+      (timer as { unref?: () => void }).unref?.();
+    }
+  };
+
+  const syncWatchedFiles = () => {
+    const stored = docgen.queries.docgenForAllComponents.get({ detail: 'basic' });
+    componentsByFile.clear();
+
+    for (const [id, payload] of Object.entries(stored)) {
+      for (const file of getDocgenSourceFiles(payload, workingDir)) {
+        const ids = componentsByFile.get(file) ?? new Set<string>();
+        ids.add(id);
+        componentsByFile.set(file, ids);
+      }
+    }
+
+    const dirs = new Set([...componentsByFile.keys()].map((file) => path.dirname(file)));
+
+    for (const [dir, watcher] of watchers) {
+      if (!dirs.has(dir)) {
+        watcher.close();
+        watchers.delete(dir);
+      }
+    }
+
+    for (const dir of dirs) {
+      if (watchers.has(dir)) {
+        continue;
+      }
+
+      try {
+        const watcher = watchDirectory(dir, (filename) => onDirectoryChange(dir, filename));
+        watcher.on?.('error', () => {
+          watcher.close();
+          watchers.delete(dir);
+        });
+        watchers.set(dir, watcher);
+      } catch {
+        // The directory is gone; the next extraction that reads from it reports that.
+      }
+    }
+  };
+
+  // Every docgen write is a `services:entry` the hub emits, and its own channel hears it too.
+  channel.on(`${SERVICE_EVENT_PREFIX}entry`, (entry: { serviceId?: string } | undefined) => {
+    if (entry?.serviceId === DOCGEN_SERVICE_ID) {
+      syncWatchedFiles();
+    }
+  });
+
+  return {
+    close() {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
+      watchers.forEach((watcher) => watcher.close());
+      watchers.clear();
+    },
+  };
+}
+
+interface DocgenServerOptions {
+  /** The channel server's websocket server. */
+  wss: WebSocketServer;
+  /** The path to the Storybook config folder. */
+  configPath: string;
+}
+
+export interface DocgenServer {
+  /** Hands the hub an event a device sent. Events that aren't service events are ignored. */
+  receive(event: unknown): void;
+  /** Settles with whether the hub started: false when the project didn't opt in. */
+  ready: Promise<boolean>;
+}
+
+const HUB_STARTED = Symbol.for('storybook.react-native.docgenServer.started');
+
+// A device sends a handful of service events when it connects; this only bounds a hub that never loads.
+const MAX_PENDING_EVENTS = 500;
+
+/**
+ * Makes this process the open-service hub for the devices connected to the channel server, when the
+ * project sets `features.docgenServer: true` in its main config.
+ *
+ * Storybook's own dev server is the hub that runs the server side of its open services, such as
+ * `core/docgen`, which extracts a component's props in a worker. React Native has no Storybook dev
+ * server, so this loads the project's presets with `experimental_loadStorybook` (as the `storybook
+ * tools` CLI does) and applies the `services` preset on a channel whose transport is the channel
+ * server's websocket server. The `beforeAll` of the device's preview registers `core/docgen` as a
+ * leaf when `FEATURES.docgenServer` is set, so its queries are answered from here.
+ *
+ * Events a device sends before the hub has loaded are kept and handed over once it has.
+ */
+export function startDocgenServer({ wss, configPath }: DocgenServerOptions): DocgenServer {
+  const transport = new DeviceServicesTransport(wss);
+  let pending: unknown[] | undefined = [];
+
+  const ready = (async () => {
+    if (!(await isDocgenServerEnabled(configPath))) {
+      return false;
+    }
+
+    try {
+      // `services` can only be applied once per process (Storybook throws on the second time).
+      const state = globalThis as typeof globalThis & { [HUB_STARTED]?: boolean };
+      if (state[HUB_STARTED]) {
+        return false;
+      }
+      state[HUB_STARTED] = true;
+
+      // Required only once the project opted in: it is the whole of Storybook's server.
+      const { experimental_loadStorybook, getService } =
+        require('storybook/internal/core-server') as typeof import('storybook/internal/core-server');
+
+      const channel = new Channel({ transport, async: true });
+
+      await experimental_loadStorybook({ configDir: configPath, channel });
+
+      try {
+        const docgen = getService('core/docgen', {
+          internal: true,
+        }) as unknown as DocgenServiceLike;
+        watchDocgenSources({ channel, docgen });
+        console.log(
+          '[Storybook] Docgen server running: Controls read props from server-side docgen.'
+        );
+      } catch {
+        // `core/docgen` didn't register: Storybook couldn't start its docgen worker.
+        console.warn(
+          '[Storybook] The docgen server started without `core/docgen`, so Controls use the story argTypes only.'
+        );
+      }
+
+      return true;
+    } catch (error) {
+      console.warn('[Storybook] Could not start the docgen server:', error);
+      return false;
+    }
+  })();
+
+  ready.then((started) => {
+    const events = pending ?? [];
+    pending = undefined;
+
+    if (started) {
+      events.forEach((event) => transport.receive(event));
+    }
+  });
+
+  return {
+    receive(event) {
+      if (!isServiceEvent(event)) {
+        return;
+      }
+
+      if (pending) {
+        if (pending.length < MAX_PENDING_EVENTS) {
+          pending.push(event);
+        }
+        return;
+      }
+
+      transport.receive(event);
+    },
+    ready,
+  };
+}

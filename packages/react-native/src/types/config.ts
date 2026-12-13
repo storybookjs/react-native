@@ -20,6 +20,14 @@ export type Features = {
    * @default true
    */
   ondeviceControls?: boolean;
+  /**
+   * Experimental. Reads the props of each story's component with Storybook's server-side docgen
+   * instead of relying only on `babel-plugin-react-docgen-typescript`. The channel server (enabled
+   * with the `websockets` option of `withStorybook`) runs Storybook's `core/docgen` service, and the
+   * Controls panel builds its rows from it. Off by default.
+   * @default false
+   */
+  docgenServer?: boolean;
 };
 
 type Addon = string | { name: string; options?: Record<string, any> };

@@ -126,6 +126,13 @@ export function start({
     projectTags: getProjectTags(annotations),
   });
 
+  // Storybook's open services, which `features.docgenServer` turns on, need `structuredClone` and
+  // `crypto.getRandomValues`, which Hermes doesn't have.
+  if (globalThis.FEATURES?.docgenServer) {
+    const { installOpenServicePolyfills } = require('./openServicePolyfills');
+    installOpenServicePolyfills();
+  }
+
   // const channel = createBrowserChannel({ page: 'preview' });
   const channel = new Channel({});
 
