@@ -95,7 +95,7 @@
     "react": "19.3.0",
     "react-native": "0.88.1",
     "storybook": "^11.0.0",
-    "storybook-addon-headless": "github:dannyhw/storybook-addon-headless#3f1a662520150d0cc45ae6fb564fa0ba17e0f245",
+    "storybook-addon-headless": "github:dannyhw/storybook-addon-headless#c7f57fc5203bad56196dfe3cae2f12fb18ffd85b",
     "sucrase": "^3.35.1",
     "test-renderer": "^0.15.0",
     "tsdown": "^0.23.7",
