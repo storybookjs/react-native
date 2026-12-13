@@ -9,6 +9,7 @@
 //     Rebuilds the JS bundle the way `chromatic react-native-build` does and
 //     swaps it into a cached storybook.app / storybook.apk, skipping the native
 //     compile.
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createFingerprintAsync } from '@expo/fingerprint';
@@ -48,18 +49,22 @@ if (command === 'fingerprint') {
   if (!source || !output) {
     fail('repack needs a source app and an output path');
   }
+  const outputPath = path.resolve(output);
+  const outputDir = path.dirname(outputPath);
+  await mkdir(outputDir, { recursive: true });
   Object.assign(process.env, chromaticEnv);
   const repack = platform === 'ios' ? repackAppIosAsync : repackAppAndroidAsync;
   await repack({
     platform,
     projectRoot,
     sourceAppPath: path.resolve(source),
-    outputPath: path.resolve(output),
+    outputPath,
+    // Next to the output, so moving the finished app never crosses filesystems
+    workingDirectory: path.join(outputDir, `.repack-${platform}`),
     exportEmbedOptions: {},
     env: chromaticEnv,
-    verbose: true,
   });
-  console.log(`Repacked ${path.relative(process.cwd(), path.resolve(output))}`);
+  console.log(`Repacked ${path.relative(process.cwd(), outputPath)}`);
 } else {
   fail('command must be fingerprint or repack');
 }
