@@ -57,26 +57,58 @@ export function getMetroUrl(): string {
 }
 
 /**
- * The server channel URL as seen from the app. When the dev server runs on this machine its
- * record says `localhost`, which on a phone or an emulator is the device itself, so the host the
- * app loaded its bundle from is used instead.
+ * The server channel URLs to try, in order, as seen from the app. When the dev server runs on this
+ * machine its record says `localhost`, which on a phone is the phone itself, so the host the app
+ * loaded its bundle from comes first. `localhost` stays as a fallback: a simulator shares this
+ * machine's network, and `storybook dev` only listens on loopback unless started with `--host`.
  */
-export function getServerChannelUrl(
+export function getServerChannelUrls(
   info: OpenServicesInfo,
   { metroUrl, deviceHost }: { metroUrl: string; deviceHost?: string }
-): string {
-  const recorded = new URL(info.storybookUrl);
-  let host = recorded.hostname;
+): string[] {
+  const recorded = parseUrl(info.storybookUrl);
+  const hosts: string[] = [];
 
   if (deviceHost) {
-    host = deviceHost;
-  } else if (LOOPBACK.has(host)) {
-    host = new URL(metroUrl).hostname;
+    hosts.push(deviceHost);
+  } else if (LOOPBACK.has(recorded.hostname)) {
+    hosts.push(parseUrl(metroUrl).hostname, recorded.hostname);
+  } else {
+    hosts.push(recorded.hostname);
   }
 
   const protocol = recorded.protocol === 'https:' ? 'wss:' : 'ws:';
   const query = `token=${encodeURIComponent(info.token)}&page=preview`;
-  return `${protocol}//${host}:${info.port}${info.channelPath}?${query}`;
+  return [...new Set(hosts)].map(
+    (host) => `${protocol}//${host}:${info.port}${info.channelPath}?${query}`
+  );
+}
+
+/** Resolves with the first URL a WebSocket opens on, trying them one at a time. */
+async function pickReachableUrl(urls: string[], timeoutMs = 3000): Promise<string | undefined> {
+  for (const url of urls) {
+    const opened = await new Promise<boolean>((resolve) => {
+      const socket = createServerSocket(url);
+      const finish = (ok: boolean) => {
+        clearTimeout(timer);
+        socket.onopen = socket.onerror = socket.onclose = null;
+        try {
+          socket.close();
+        } catch {
+          // already closed
+        }
+        resolve(ok);
+      };
+      const timer = setTimeout(() => finish(false), timeoutMs);
+      socket.onopen = () => finish(true);
+      socket.onerror = () => finish(false);
+      socket.onclose = () => finish(false);
+    });
+
+    if (opened) return url;
+  }
+
+  return undefined;
 }
 
 /**
@@ -86,7 +118,7 @@ export function getServerChannelUrl(
  * itself as a local client.
  */
 function createServerSocket(url: string): WebSocket {
-  const { hostname, port } = new URL(url);
+  const { hostname, port } = parseUrl(url);
   if (LOOPBACK.has(hostname)) return new WebSocket(url);
 
   const RNWebSocket = WebSocket as unknown as new (
@@ -95,6 +127,16 @@ function createServerSocket(url: string): WebSocket {
     options?: { headers: Record<string, string> }
   ) => WebSocket;
   return new RNWebSocket(url, null, { headers: { origin: `http://localhost:${port}` } });
+}
+
+/**
+ * Splits a URL without the URL class: React Native's own URL doesn't implement `hostname` and
+ * friends, and the app may not load a polyfill.
+ */
+export function parseUrl(url: string) {
+  const match = /^([a-z][a-z0-9+.-]*:)\/\/(\[[^\]]+\]|[^:/?#]+)(?::(\d+))?/i.exec(url);
+  if (!match) throw new Error(`Not a URL: ${url}`);
+  return { protocol: match[1].toLowerCase(), hostname: match[2], port: match[3] ?? '' };
 }
 
 const sanitize = (value: string) => value.replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 80);
@@ -158,8 +200,16 @@ export function connectOpenServices(
   const retryMs = options.retryMs ?? 3000;
 
   const ready = (async () => {
-    const info = await fetchInfo(metroUrl, retryMs);
-    const url = getServerChannelUrl(info, { metroUrl, deviceHost: options.deviceHost });
+    let url: string | undefined;
+    let info: OpenServicesInfo;
+    for (;;) {
+      info = await fetchInfo(metroUrl, retryMs);
+      const urls = getServerChannelUrls(info, { metroUrl, deviceHost: options.deviceHost });
+      url = await pickReachableUrl(urls);
+      if (url) break;
+      console.log(`${TAG} could not reach ${urls.map((u) => u.split('?')[0]).join(' or ')}`);
+      await delay(retryMs);
+    }
 
     // Its own channel: only open-service traffic goes to the dev server, the preview's events
     // (renders, args, the on-device UI) stay on the app's channel.

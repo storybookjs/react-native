@@ -2,7 +2,8 @@ export {
   connectOpenServices,
   getDefaultRuntimeId,
   getMetroUrl,
-  getServerChannelUrl,
+  getServerChannelUrls,
+  parseUrl,
   type OpenServicesConnection,
   type OpenServicesRuntimeOptions,
 } from './openServices';
