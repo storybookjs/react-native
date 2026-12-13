@@ -1,8 +1,9 @@
 import { Platform, TurboModuleRegistry } from 'react-native';
-import { Channel, WebsocketTransport } from 'storybook/internal/channels';
+import { Channel } from 'storybook/internal/channels';
 import { registerService } from 'storybook/preview-api';
 import { connectRuntime, type ConnectedRuntime } from 'storybook-addon-headless/client';
 import { createPreviewHandlers } from 'storybook-addon-headless/preview-adapter';
+import { createReconnectingTransport } from 'storybook-addon-headless/transport';
 import type { View } from '../View';
 import { installOpenServicesPolyfills } from './polyfills';
 
@@ -22,8 +23,8 @@ export interface OpenServicesRuntimeOptions {
   runtimeId?: string;
   /** Where Metro serves the dev server's token. Defaults to the Metro server the bundle came from. */
   metroUrl?: string;
-  /** How long to wait between attempts while no `storybook dev` is running. */
-  retryMs?: number;
+  /** Longest wait between connection attempts while no `storybook dev` is reachable. */
+  maxRetryMs?: number;
 }
 
 interface OpenServicesInfo {
@@ -147,24 +148,22 @@ export function getDefaultRuntimeId(): string {
   return sanitize(parts.filter((part) => part != null && part !== '').join('-'));
 }
 
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function fetchInfo(metroUrl: string, retryMs: number): Promise<OpenServicesInfo> {
-  let warned = false;
-
-  for (;;) {
-    try {
-      const response = await fetch(`${metroUrl}${ENDPOINT}`);
-      const body = await response.json();
-      if (response.ok && typeof body?.token === 'string') return body;
-      if (!warned) console.log(`${TAG} waiting: ${body?.error ?? response.status}`);
-    } catch (error) {
-      if (!warned) console.log(`${TAG} waiting for ${metroUrl}${ENDPOINT}: ${String(error)}`);
-    }
-
-    warned = true;
-    await delay(retryMs);
+/** Asks Metro for the running dev server's URL and token. Throws while there is none. */
+async function fetchInfo(metroUrl: string): Promise<OpenServicesInfo> {
+  const response = await fetch(`${metroUrl}${ENDPOINT}`);
+  const body = await response.json();
+  if (!response.ok || typeof body?.token !== 'string') {
+    throw new Error(body?.error ?? `HTTP ${response.status}`);
   }
+  return body;
+}
+
+/** The ids of the stories in the view's index, sorted so lists compare by content. */
+export function getStoryIds(view: Pick<View, '_storyIndex'>): string[] {
+  return Object.values(view._storyIndex?.entries ?? {})
+    .filter((entry) => entry.type === 'story')
+    .map((entry) => entry.id)
+    .sort();
 }
 
 /**
@@ -186,8 +185,10 @@ function registerOn(channel: Channel): typeof registerService {
 }
 
 export interface OpenServicesConnection {
-  /** Resolves once the dev server has accepted the runtime. */
+  /** Resolves once the runtime is registered (it announces itself whenever the channel connects). */
   ready: Promise<ConnectedRuntime>;
+  /** Tells the dev server about the current story list, after a hot reload changed it. */
+  storiesChanged: () => void;
 }
 
 export function connectOpenServices(
@@ -197,32 +198,58 @@ export function connectOpenServices(
   installOpenServicesPolyfills();
 
   const metroUrl = options.metroUrl ?? getMetroUrl();
-  const retryMs = options.retryMs ?? 3000;
+  let runtime: ConnectedRuntime | undefined;
+  let lastProblem = '';
+  let preferredUrl: string | undefined;
+
+  const logOnce = (problem: string) => {
+    if (problem !== lastProblem) console.log(`${TAG} ${problem}`);
+    lastProblem = problem;
+  };
+
+  // One channel for the life of the app: the transport swaps the socket underneath and asks Metro
+  // for the current token before every attempt, so a restarted `storybook dev` is picked up.
+  // Only open-service traffic goes to the dev server; the preview's events (renders, args, the
+  // on-device UI) stay on the app's own channel.
+  const transport = createReconnectingTransport({
+    resolve: async () => {
+      let info: OpenServicesInfo;
+      try {
+        info = await fetchInfo(metroUrl);
+      } catch (error) {
+        logOnce(`waiting for storybook dev (${metroUrl}${ENDPOINT}): ${String(error)}`);
+        throw error;
+      }
+
+      const urls = getServerChannelUrls(info, { metroUrl, deviceHost: options.deviceHost });
+      // Try the URL that worked last time first, matched by host and port.
+      const key = (url: string) => url.split('?')[0];
+      urls.sort((a, b) => Number(key(b) === preferredUrl) - Number(key(a) === preferredUrl));
+
+      const url = urls.length === 1 ? urls[0] : await pickReachableUrl(urls);
+      if (!url) {
+        const tried = urls.map(key).join(' or ');
+        logOnce(`could not reach ${tried}`);
+        throw new Error(`could not reach ${tried}`);
+      }
+      preferredUrl = key(url);
+      return { url };
+    },
+    createSocket: ({ url }) => createServerSocket(url) as any,
+    onConnect: ({ first, url }) => {
+      lastProblem = '';
+      console.log(`${TAG} ${first ? 'connected' : 'reconnected'} to ${url.split('?')[0]}`);
+      // A restarted dev server has forgotten the runtime; tell it now instead of on the next
+      // heartbeat. On the first connect connectRuntime is already announcing.
+      if (!first) runtime?.announceNow().catch((error) => console.log(TAG, error));
+    },
+    maxDelayMs: options.maxRetryMs ?? 10_000,
+  });
+
+  // Synchronous channel: an async one would need setImmediate.
+  const serverChannel = new Channel({ transports: [transport as any] });
 
   const ready = (async () => {
-    let url: string | undefined;
-    let info: OpenServicesInfo;
-    for (;;) {
-      info = await fetchInfo(metroUrl, retryMs);
-      const urls = getServerChannelUrls(info, { metroUrl, deviceHost: options.deviceHost });
-      url = await pickReachableUrl(urls);
-      if (url) break;
-      console.log(`${TAG} could not reach ${urls.map((u) => u.split('?')[0]).join(' or ')}`);
-      await delay(retryMs);
-    }
-
-    // Its own channel: only open-service traffic goes to the dev server, the preview's events
-    // (renders, args, the on-device UI) stay on the app's channel.
-    const serverChannel = new Channel({
-      async: true,
-      transport: new WebsocketTransport({
-        url,
-        page: 'preview',
-        createSocket: createServerSocket,
-        onError: (error: unknown) => console.log(`${TAG} channel error`, error),
-      } as ConstructorParameters<typeof WebsocketTransport>[0]),
-    });
-
     await view._preview.ready();
 
     const preview = view._preview as any;
@@ -241,32 +268,37 @@ export function connectOpenServices(
       },
     });
 
-    const stories = Object.values(view._storyIndex.entries)
-      .filter((entry) => entry.type === 'story')
-      .map((entry) => entry.id);
-
     const runtimeId = options.runtimeId ?? getDefaultRuntimeId();
-    const runtime = connectRuntime({
+    runtime = connectRuntime({
       registerService: registerOn(serverChannel),
       runtimeId,
       platform: Platform.OS,
       name: `React Native ${Platform.OS} ${Platform.Version ?? ''}`.trim(),
-      stories,
+      stories: getStoryIds(view),
       handlers,
       observe,
+      // The channel reconnects on its own and announces on every reconnect, so keep trying.
+      announceTimeoutMs: Number.MAX_SAFE_INTEGER,
       onError: (error) => console.log(TAG, error),
     });
 
     await runtime.ready;
+    console.log(`${TAG} registered as runtime "${runtimeId}"`);
 
     const currentStoryId = preview.currentSelection?.storyId;
     if (currentStoryId) runtime.report({ storyId: currentStoryId, phase: 'finished' });
 
-    console.log(`${TAG} connected to ${info.storybookUrl} as runtime "${runtimeId}"`);
     return runtime;
   })();
 
   ready.catch((error) => console.log(`${TAG} could not connect`, error));
 
-  return { ready };
+  return {
+    ready,
+    storiesChanged: () => {
+      ready
+        .then((connected) => connected.updateStories(getStoryIds(view)))
+        .catch((error) => console.log(TAG, error));
+    },
+  };
 }

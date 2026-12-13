@@ -271,9 +271,8 @@ ${entries}
   const openServicesAssignment = openServices
     ? `
 if (!globalThis.view._openServices) {
-  globalThis.view._openServices = (view${useJs ? '' : ': View'}) => {
+  globalThis.view._openServices = (view${useJs ? '' : ': View'}) =>
     connectOpenServices(view, ${JSON.stringify(openServicesRuntimeOptions)});
-  };
 }
 `
     : '';

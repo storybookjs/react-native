@@ -545,7 +545,7 @@ describe('loader', () => {
             "import { connectOpenServices } from '@storybook/react-native/open-services';"
           )
         );
-        assert.ok(fileContentMock.includes('globalThis.view._openServices = (view: View) => {'));
+        assert.ok(fileContentMock.includes('globalThis.view._openServices = (view: View) =>'));
         assert.ok(
           fileContentMock.includes(
             'connectOpenServices(view, {"storybookUrl":"http://localhost:6007","runtimeId":"ios-1"});'
@@ -562,7 +562,7 @@ describe('loader', () => {
         });
         mock.reset();
 
-        assert.ok(fileContentMock.includes('globalThis.view._openServices = (view) => {'));
+        assert.ok(fileContentMock.includes('globalThis.view._openServices = (view) =>'));
         assert.ok(fileContentMock.includes('connectOpenServices(view, {});'));
         assert.ok(!fileContentMock.includes('secret'));
       });

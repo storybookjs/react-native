@@ -55,3 +55,21 @@ describe('parseUrl', () => {
     expect(() => parseUrl('nope')).toThrow();
   });
 });
+
+describe('getStoryIds', () => {
+  const { getStoryIds } = require('./index') as typeof import('./index');
+
+  test('lists the stories of the index, sorted, without docs entries', () => {
+    const view = {
+      _storyIndex: {
+        v: 5,
+        entries: {
+          'b--two': { type: 'story', id: 'b--two' },
+          'a--docs': { type: 'docs', id: 'a--docs' },
+          'a--one': { type: 'story', id: 'a--one' },
+        },
+      },
+    } as any;
+    expect(getStoryIds(view)).toEqual(['a--one', 'b--two']);
+  });
+});

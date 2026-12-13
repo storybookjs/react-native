@@ -112,7 +112,8 @@ export class View {
    * Set by the generated requires file when open services are turned on. Runs once, when
    * getStorybookUI has set up the channel the preview uses.
    */
-  _openServices?: (view: View) => void;
+  _openServices?: (view: View) => { storiesChanged?: () => void } | undefined | void;
+  _openServicesConnection?: { storiesChanged?: () => void } | null;
   _openServicesStarted = false;
 
   constructor(preview: PreviewWithSelection<ReactRenderer>, channel: Channel, options: any) {
@@ -317,7 +318,7 @@ export class View {
 
     if (this._openServices && !this._openServicesStarted) {
       this._openServicesStarted = true;
-      this._openServices(this);
+      this._openServicesConnection = this._openServices(this) || null;
     }
 
     this._channel.on(RN_STORYBOOK_EVENTS.RN_GET_INDEX, () => {
