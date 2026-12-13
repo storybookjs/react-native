@@ -10,6 +10,8 @@
     "storybook": "STORYBOOK_ENABLED=true expo start --dev-client",
     "storybook:ios": "STORYBOOK_ENABLED=true expo run:ios",
     "storybook:android": "STORYBOOK_ENABLED=true expo run:android",
+    "chromatic": "chromatic",
+    "chromatic:build": "chromatic react-native-build --output-dir storybook-static --overwrite",
     "check:types": "tsc --noEmit",
     "prebuild": "expo prebuild"
   },
@@ -52,6 +54,7 @@
     "@types/react": "~19.3.0",
     "@types/ws": "^8.18.2",
     "babel-plugin-react-docgen-typescript": "^1.5.1",
+    "chromatic": "^18.16.0",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.14",
     "test-renderer": "^0.15.0",
