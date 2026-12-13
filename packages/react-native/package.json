@@ -27,6 +27,7 @@
     "./node": "./dist/node.js",
     "./preview": "./dist/preview.js",
     "./polyfills": "./dist/polyfills.js",
+    "./open-services": "./dist/open-services.js",
     "./scripts/generate": "./scripts/generate.js",
     "./preset": "./preset.js",
     "./stub": "./dist/stub.js"
@@ -94,6 +95,7 @@
     "react": "19.3.0",
     "react-native": "0.88.1",
     "storybook": "^11.0.0",
+    "storybook-addon-headless": "file:../../../storybook-addon-headless",
     "sucrase": "^3.35.1",
     "test-renderer": "^0.15.0",
     "tsdown": "^0.23.7",
@@ -108,7 +110,8 @@
     "react-native-gesture-handler": ">=2",
     "react-native-reanimated": ">=3",
     "react-native-safe-area-context": "*",
-    "storybook": "^11.0.0"
+    "storybook": "^11.0.0",
+    "storybook-addon-headless": "*"
   },
   "peerDependenciesMeta": {
     "@gorhom/bottom-sheet": {
@@ -124,6 +127,9 @@
       "optional": true
     },
     "react-native-reanimated": {
+      "optional": true
+    },
+    "storybook-addon-headless": {
       "optional": true
     }
   },

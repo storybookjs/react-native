@@ -108,6 +108,12 @@ export class View {
   _channel: Channel;
   _options: any;
   _idToPrepared: Record<string, PreparedStory<ReactRenderer>> = {};
+  /**
+   * Set by the generated requires file when open services are turned on. Runs once, when
+   * getStorybookUI has set up the channel the preview uses.
+   */
+  _openServices?: (view: View) => void;
+  _openServicesStarted = false;
 
   constructor(preview: PreviewWithSelection<ReactRenderer>, channel: Channel, options: any) {
     this._preview = preview;
@@ -307,6 +313,11 @@ export class View {
       this._preview.setupListeners();
       channel.emit(CHANNEL_CREATED);
       this._preview.ready().then(() => this._preview.onStoryIndexChanged());
+    }
+
+    if (this._openServices && !this._openServicesStarted) {
+      this._openServicesStarted = true;
+      this._openServices(this);
     }
 
     this._channel.on(RN_STORYBOOK_EVENTS.RN_GET_INDEX, () => {
