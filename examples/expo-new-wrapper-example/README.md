@@ -48,6 +48,9 @@ not in the bundle because nothing imports it.
 
 This example is set up for [Chromatic's React Native visual testing](https://www.chromatic.com/docs/react-native).
 `chromatic.config.json` holds the project token.
+It also skips stories Chromatic should not snapshot (`reactNative.excludeStoryIds`):
+the generated PerfTesting stories and the loading stories, whose spinner animation
+captures in a different frame on every run.
 
 - `pnpm chromatic` builds a release `storybook.apk` and simulator `storybook.app`,
   uploads them, and runs the snapshots on Chromatic's emulator and simulator.
