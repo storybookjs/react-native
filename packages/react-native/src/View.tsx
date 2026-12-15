@@ -16,6 +16,7 @@ import {
 import type { API_IndexHash, PreparedStory, StoryId, StoryIndex } from 'storybook/internal/types';
 import { addons as managerAddons } from 'storybook/manager-api';
 import { patchChannelForRN } from './patchChannelForRN';
+import { type BundledStories, getServerIndexUrl } from './serverIndex';
 
 import {
   ActivityIndicator,
@@ -108,6 +109,10 @@ export class View {
   _channel: Channel;
   _options: any;
   _idToPrepared: Record<string, PreparedStory<ReactRenderer>> = {};
+  /** The stories in the bundle, kept with `features.docgenServer` to reconcile the server's index with. */
+  _bundledStories?: BundledStories;
+  /** The channel server's `/index.json`, set with `features.docgenServer` once the view connects to it. */
+  _serverIndexUrl?: string;
 
   constructor(preview: PreviewWithSelection<ReactRenderer>, channel: Channel, options: any) {
     this._preview = preview;
@@ -306,6 +311,14 @@ export class View {
       this._preview.channel = channel;
       this._preview.setupListeners();
       channel.emit(CHANNEL_CREATED);
+      if (this._bundledStories) {
+        // The index loaded below, and on each `STORY_INDEX_INVALIDATED`, is the channel server's.
+        this._serverIndexUrl = getServerIndexUrl({
+          host: this._getHost(params),
+          port: this.__getPort(params),
+          secured: this._isSecureConnection(params),
+        });
+      }
       this._preview.ready().then(() => this._preview.onStoryIndexChanged());
     }
 

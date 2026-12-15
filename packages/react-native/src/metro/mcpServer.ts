@@ -3,6 +3,7 @@ import type { TLSSocket } from 'node:tls';
 import { buffer } from 'node:stream/consumers';
 import type { StorybookContext } from '@storybook/mcp';
 import type { WebSocketServer, WebSocket } from 'ws';
+import type { StoryIndex } from 'storybook/internal/types';
 import { buildIndex } from './buildIndex';
 
 /**
@@ -74,8 +75,14 @@ async function webResponseToServerResponse(
  * plus React Native-specific story writing instructions.
  *
  * @param configPath - Path to the Storybook config folder, used for building the component manifest.
+ * @param wss - The channel server's websocket server, which the story selection tool sends to.
+ * @param getIndex - Returns the story index the tools read; by default one built from the story files.
  */
-export function createMcpHandler(configPath: string, wss?: WebSocketServer) {
+export function createMcpHandler(
+  configPath: string,
+  wss?: WebSocketServer,
+  getIndex: () => Promise<StoryIndex> = () => buildIndex({ configPath })
+) {
   let handler: ((req: Request) => Promise<Response>) | null = null;
   let initPromise: Promise<void> | null = null;
 
@@ -114,7 +121,7 @@ export function createMcpHandler(configPath: string, wss?: WebSocketServer) {
             throw new Error('Docs manifest not available in React Native Storybook');
           }
 
-          const index = await buildIndex({ configPath });
+          const index = await getIndex();
           const entries = Object.values(index.entries);
           const manifest = await experimental_manifests({}, { manifestEntries: entries });
 
@@ -175,7 +182,7 @@ export function createMcpHandler(configPath: string, wss?: WebSocketServer) {
             },
             async ({ storyId }: { storyId: string }) => {
               try {
-                const index = await buildIndex({ configPath });
+                const index = await getIndex();
 
                 if (!index.entries[storyId]) {
                   const availableIds = Object.keys(index.entries).slice(0, 10);
