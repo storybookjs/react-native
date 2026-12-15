@@ -69,6 +69,7 @@
     "react-native-worklets": "0.13.0",
     "storybook": "^11.0.0",
     "storybook-addon-deep-controls": "^0.10.0",
+    "storybook-addon-headless": "github:dannyhw/storybook-addon-headless#c7f57fc5203bad56196dfe3cae2f12fb18ffd85b",
     "ws": "^8.23.0"
   },
   "devDependencies": {

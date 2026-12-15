@@ -1,6 +1,7 @@
 import * as path from 'path';
 import * as fs from 'fs';
 import type { WebsocketsOptions } from '../types';
+import type { OpenServicesOptions } from './openServices';
 
 export const ENTRY_EXTENSIONS = ['js', 'jsx', 'ts', 'tsx'];
 
@@ -13,6 +14,11 @@ export interface WithStorybookOptions {
   liteMode?: boolean;
   disableUI?: boolean;
   experimental_mcp?: boolean;
+  /**
+   * Experimental. Lets the app plug into a running `storybook dev` (with `storybook-addon-headless`)
+   * as a runtime agents can drive. Metro only. `true` uses `http://localhost:6006`.
+   */
+  experimental_openServices?: OpenServicesOptions | boolean;
 }
 
 export type ResolveRequestFunction = (

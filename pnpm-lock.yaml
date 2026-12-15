@@ -208,6 +208,9 @@ importers:
       storybook-addon-deep-controls:
         specifier: ^0.10.0
         version: 0.10.0(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
+      storybook-addon-headless:
+        specifier: github:dannyhw/storybook-addon-headless#c7f57fc5203bad56196dfe3cae2f12fb18ffd85b
+        version: https://codeload.github.com/dannyhw/storybook-addon-headless/tar.gz/c7f57fc5203bad56196dfe3cae2f12fb18ffd85b(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3)
       ws:
         specifier: ^8.23.0
         version: 8.23.0
@@ -814,6 +817,9 @@ importers:
       storybook:
         specifier: ^11.0.0
         version: 11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      storybook-addon-headless:
+        specifier: github:dannyhw/storybook-addon-headless#c7f57fc5203bad56196dfe3cae2f12fb18ffd85b
+        version: https://codeload.github.com/dannyhw/storybook-addon-headless/tar.gz/c7f57fc5203bad56196dfe3cae2f12fb18ffd85b(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3)
       sucrase:
         specifier: ^3.35.1
         version: 3.35.1
@@ -5260,6 +5266,15 @@ packages:
 
   '@tmcp/transport-http@0.9.1':
     resolution: {integrity: sha512-BfrO/sI9Stth+ogY8GvpHZYT4LRYo1SbZk5ewCBMuXYFOUwCe+RWb7PlhmWqyI3nh0k0L00y99aN3ZAmx1WgGw==}
+    peerDependencies:
+      '@tmcp/auth': ^0.3.3 || ^0.4.0 || ^0.5.0-next.0
+      tmcp: ^1.20.0-next.0 || ^1.20.0
+    peerDependenciesMeta:
+      '@tmcp/auth':
+        optional: true
+
+  '@tmcp/transport-http@0.9.2':
+    resolution: {integrity: sha512-UxnTRgQqro26KePUD0bQrLX3Ovq7Uz9TBb8PPoEOXHoJd6I3QuGDPWLNCVejKyI8+go9pAp3FnLVd795ndWNDQ==}
     peerDependencies:
       '@tmcp/auth': ^0.3.3 || ^0.4.0 || ^0.5.0-next.0
       tmcp: ^1.20.0-next.0 || ^1.20.0
@@ -11446,6 +11461,12 @@ packages:
     resolution: {integrity: sha512-tVWoibwNVkBaGN9nl8h1Qz4t562SVpudC/JcEL436KjKWUeft+b0HLw9tvZVcRyuZtNvSvuOQbTNyTdVi9lbKA==}
     peerDependencies:
       storybook: '>= 7.0.0 < 8.5.0 || >= 9.0.0 < 11.0.0'
+
+  storybook-addon-headless@https://codeload.github.com/dannyhw/storybook-addon-headless/tar.gz/c7f57fc5203bad56196dfe3cae2f12fb18ffd85b:
+    resolution: {gitHosted: true, integrity: sha512-FmPpwVTvmO61eNdo64Sh37MKJHnVXtQFG3/SCDHscBB9qIwY1XjIFarHKGKJ0QmLfpiftctklqJP6rVTEaH8Ag==, tarball: https://codeload.github.com/dannyhw/storybook-addon-headless/tar.gz/c7f57fc5203bad56196dfe3cae2f12fb18ffd85b}
+    version: 0.0.1
+    peerDependencies:
+      storybook: ^11.0.0
 
   storybook@11.0.0:
     resolution: {integrity: sha512-FB2LdpMaD/7NaOQlbVkiDZ61boAjAybGqS4RXFFvfSDimxYyHE9f55T67mBy3Le5AaA2A5HRATS4Nn2BWgGBfg==}
@@ -18024,6 +18045,12 @@ snapshots:
       tmcp: 1.20.1(typescript@6.0.3)
 
   '@tmcp/transport-http@0.9.1(tmcp@1.20.1(typescript@6.0.3))':
+    dependencies:
+      '@tmcp/session-manager': 0.3.1(tmcp@1.20.1(typescript@6.0.3))
+      esm-env: 1.2.2
+      tmcp: 1.20.1(typescript@6.0.3)
+
+  '@tmcp/transport-http@0.9.2(tmcp@1.20.1(typescript@6.0.3))':
     dependencies:
       '@tmcp/session-manager': 0.3.1(tmcp@1.20.1(typescript@6.0.3))
       esm-env: 1.2.2
@@ -25761,6 +25788,17 @@ snapshots:
   storybook-addon-deep-controls@0.10.0(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)):
     dependencies:
       storybook: 11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+
+  storybook-addon-headless@https://codeload.github.com/dannyhw/storybook-addon-headless/tar.gz/c7f57fc5203bad56196dfe3cae2f12fb18ffd85b(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@6.0.3):
+    dependencies:
+      '@tmcp/adapter-valibot': 0.1.7(tmcp@1.20.1(typescript@6.0.3))(valibot@1.5.0(typescript@6.0.3))
+      '@tmcp/transport-http': 0.9.2(tmcp@1.20.1(typescript@6.0.3))
+      storybook: 11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      tmcp: 1.20.1(typescript@6.0.3)
+      valibot: 1.5.0(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@tmcp/auth'
+      - typescript
 
   storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:

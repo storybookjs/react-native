@@ -531,5 +531,52 @@ describe('loader', () => {
         assert.ok(!fileContentMock.includes('@storybook/addon-ondevice-notes'));
       });
     });
+    describe('when openServices is set', () => {
+      it('imports open services and attaches them to the view with the runtime options', async () => {
+        mock.method(require('fs'), 'writeFileSync', mockFs.writeFileSync);
+        await generate({
+          configPath: 'scripts/mocks/all-config-files',
+          openServices: { storybookUrl: 'http://localhost:6007', runtimeId: 'ios-1' },
+        });
+        mock.reset();
+
+        assert.ok(
+          fileContentMock.includes(
+            "import { connectOpenServices } from '@storybook/react-native/open-services';"
+          )
+        );
+        assert.ok(fileContentMock.includes('globalThis.view._openServices = (view: View) =>'));
+        assert.ok(
+          fileContentMock.includes(
+            'connectOpenServices(view, {"storybookUrl":"http://localhost:6007","runtimeId":"ios-1"});'
+          )
+        );
+      });
+
+      it('does not write a token or other options', async () => {
+        mock.method(require('fs'), 'writeFileSync', mockFs.writeFileSync);
+        await generate({
+          configPath: 'scripts/mocks/all-config-files',
+          useJs: true,
+          openServices: { token: 'secret' } as any,
+        });
+        mock.reset();
+
+        assert.ok(fileContentMock.includes('globalThis.view._openServices = (view) =>'));
+        assert.ok(fileContentMock.includes('connectOpenServices(view, {});'));
+        assert.ok(!fileContentMock.includes('secret'));
+      });
+    });
+
+    describe('when openServices is not set', () => {
+      it('does not import open services', async () => {
+        mock.method(require('fs'), 'writeFileSync', mockFs.writeFileSync);
+        await generate({ configPath: 'scripts/mocks/all-config-files' });
+        mock.reset();
+
+        assert.ok(!fileContentMock.includes('open-services'));
+        assert.ok(!fileContentMock.includes('_openServices'));
+      });
+    });
   });
 });
