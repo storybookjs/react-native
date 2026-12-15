@@ -9,6 +9,7 @@ The addons made available by us are the following. There are more addons availab
 | actions     | Built into `@storybook/react-native`, no package needed |
 | backgrounds | Built into `@storybook/react-native`, no package needed |
 | controls    | Built into `@storybook/react-native`, no package needed |
+| toolbars    | Built into `@storybook/react-native`, no package needed |
 | notes       | @storybook/addon-ondevice-notes                         |
 
 ## Configuration
@@ -48,6 +49,7 @@ export const WithoutAnyAddonPanels = {
     backgrounds: { disable: true },
     controls: { disable: true },
     notes: { disable: true },
+    toolbars: { disable: true },
   },
 };
 ```
@@ -122,6 +124,31 @@ export default {
 ```
 
 For detailed information about all supported control types, configuration options, and platform-specific features, see the [Controls documentation](./controls.md).
+
+## Toolbars
+
+The Toolbars panel lets you switch globals, like a theme or a locale, for every story. It shows the global types that have a `toolbar`, the same config that adds toolbar menus to Storybook on the web. It's built into `@storybook/react-native` and appears when your preview defines one:
+
+```ts
+const preview: Preview = {
+  globalTypes: {
+    theme: {
+      description: 'Theme for the components',
+      toolbar: {
+        title: 'Theme',
+        items: ['light', 'dark'],
+      },
+    },
+  },
+  initialGlobals: {
+    theme: 'light',
+  },
+};
+
+export default preview;
+```
+
+Read the selected value from `globals` in a decorator. See the [Toolbars guide](../configuration/toolbars.md) for the item options, story-level overrides and how to turn the panel off.
 
 ## Notes
 
