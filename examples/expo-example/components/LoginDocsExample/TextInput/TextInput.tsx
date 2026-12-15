@@ -1,6 +1,10 @@
 import React from 'react';
 import { TextInput as RNTextInput, View, Text, StyleSheet } from 'react-native';
 
+// Set explicitly: on iOS a reused native text input can keep the placeholder
+// colour of an earlier input when this prop is left unset.
+const PLACEHOLDER_COLOR = '#C5C5C7';
+
 export interface TextInputProps {
   label?: string;
   placeholder?: string;
@@ -24,6 +28,7 @@ export const TextInput: React.FC<TextInputProps> = ({
       <RNTextInput
         style={[styles.input, error && styles.inputError]}
         placeholder={placeholder}
+        placeholderTextColor={PLACEHOLDER_COLOR}
         value={value}
         onChangeText={onChangeText}
         secureTextEntry={secureTextEntry}
