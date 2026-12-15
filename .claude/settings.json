@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "chromatic": {
+      "source": { "source": "github", "repo": "chromaui/chromatic-plugins" }
+    }
+  },
+  "enabledPlugins": {
+    "chromatic@chromatic": true
+  }
+}
