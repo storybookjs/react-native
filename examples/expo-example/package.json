@@ -10,7 +10,7 @@
     "prebuild": "pnpm -w enriched-markdown:assets && expo prebuild",
     "android": "pnpm -w enriched-markdown:assets && EXPO_PUBLIC_STORYBOOK_ENABLED=true expo run:android",
     "build-web-storybook": "storybook build",
-    "check": "tsc --noEmit",
+    "check:types": "tsc --noEmit",
     "disabled-example": "expo start --dev-client",
     "e2e": "maestro test .maestro/storybook-screenshots.yaml --test-output-dir .maestro/output",
     "e2e:baseline": "maestro test .maestro/storybook-screenshots.capture.yaml --test-output-dir .maestro/output",

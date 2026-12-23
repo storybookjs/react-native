@@ -8,6 +8,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
+    "check:types": "tsc --noEmit",
     "lint": "expo lint",
     "storybook": "STORYBOOK_ENABLED=true expo start --dev-client",
     "storybook:ios": "STORYBOOK_ENABLED=true expo run:ios",

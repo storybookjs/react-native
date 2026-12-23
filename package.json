@@ -25,7 +25,7 @@
   "scripts": {
     "build": "pnpm -r run prepare",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
-    "check:types": "node scripts/check-types.mts",
+    "check:types": "pnpm -r run check:types",
     "dev": "pnpm -r --parallel run dev",
     "example": "pnpm --filter expo-example storybook",
     "example:lite": "pnpm --filter expo-example storybook:lite",
