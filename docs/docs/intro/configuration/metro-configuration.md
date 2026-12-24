@@ -100,7 +100,7 @@ module.exports = withStorybook(config, {
 #### `docTools`
 
 - **Default**: `true`
-- Include utilities for automatic arg extraction. Works with `babel-plugin-react-docgen-typescript`.
+- Include utilities for automatic arg extraction. Works with `babel-plugin-react-docgen-typescript`. With TypeScript 7 the plugin needs [extra setup](./cli-configuration.md#typescript-7).
 
 #### `liteMode`
 

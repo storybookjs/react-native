@@ -199,6 +199,27 @@ npx sb-rn-get-stories
 # Doc tools included by default
 ```
 
+### TypeScript 7
+
+`babel-plugin-react-docgen-typescript` uses the TypeScript 6 compiler API, which the `typescript` package no longer includes from version 7. With TypeScript 7 installed as `typescript`, Babel fails to load the plugin and bundling stops with this error:
+
+```
+[BABEL]: Cannot read properties of undefined (reading 'React') (While processing: .../babel-plugin-react-docgen-typescript/dist/index.js)
+```
+
+To keep automatic args, install TypeScript 6 and 7 side by side. The plugin gets the TypeScript 6 API, and `tsc` runs TypeScript 7:
+
+```json
+{
+  "devDependencies": {
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2"
+  }
+}
+```
+
+If you don't use the plugin, you can install TypeScript 7.1 as `typescript` directly.
+
 ### When to Disable Doc Tools
 
 Disable doc tools to reduce bundle size when:
