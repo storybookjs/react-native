@@ -27,8 +27,24 @@ export default definePreview({
       },
     },
   },
+  // 👇 Globals with a toolbar can be switched in the Toolbars panel, see components/ToolbarExample
+  globalTypes: {
+    locale: {
+      description: 'Locale for the greeting in the ToolbarExample stories',
+      toolbar: {
+        title: 'Locale',
+        items: [
+          { value: 'en', title: 'English', right: 'EN' },
+          { value: 'es', title: 'Español', right: 'ES' },
+          { value: 'fr', title: 'Français', right: 'FR' },
+          { type: 'reset', title: 'Reset' },
+        ],
+      },
+    },
+  },
   initialGlobals: {
     // 👇 Set the initial background color
     backgrounds: { value: Appearance.getColorScheme() === 'dark' ? 'dark' : 'plain' },
+    locale: 'en',
   },
 });
