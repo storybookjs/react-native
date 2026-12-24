@@ -29,7 +29,8 @@
     "./polyfills": "./dist/polyfills.js",
     "./scripts/generate": "./scripts/generate.js",
     "./preset": "./preset.js",
-    "./stub": "./dist/stub.js"
+    "./stub": "./dist/stub.js",
+    "./internal/docgen-hub": "./dist/metro/docgenHub.js"
   },
   "main": "dist/index.js",
   "bin": {

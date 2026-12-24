@@ -20,6 +20,14 @@ export type Features = {
    * @default true
    */
   ondeviceControls?: boolean;
+  /**
+   * Experimental. Reads the props of each story's component with Storybook's server-side docgen
+   * instead of relying only on `babel-plugin-react-docgen-typescript`. The channel server (enabled
+   * with the `websockets` option of `withStorybook`) runs Storybook's `core/docgen` service, and the
+   * Controls panel builds its rows from it. Off by default.
+   * @default false
+   */
+  docgenServer?: boolean;
 };
 
 type Addon = string | { name: string; options?: Record<string, any> };
@@ -41,5 +49,11 @@ export interface StorybookConfig {
   // TODO move this to params
   reactNative?: ReactNativeOptions;
   features?: Features;
+  /**
+   * With `features.docgenServer`, `docgenSpecifier` names the TypeScript package docgen loads
+   * instead of the project's `typescript`, such as TypeScript 7.1 or newer installed under another
+   * name, for docgen that is faster and uses less memory. Docgen can't use TypeScript 7.0.
+   */
+  typescript?: { docgenSpecifier?: string };
   framework?: '@storybook/react-native';
 }

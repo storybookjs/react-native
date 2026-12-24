@@ -39,6 +39,10 @@ npx sb-rn-get-stories
 
 To hide the panel for a single story instead, set `parameters.controls.disable` to `true`.
 
+## Props from server-side docgen
+
+Controls for props your stories don't set come from the component's docgen. By default that's `__docgenInfo` from `babel-plugin-react-docgen-typescript`. The experimental [`docgenServer`](./docgen-server.md) flag reads them with Storybook's server-side docgen instead.
+
 ## Coming from `@storybook/addon-ondevice-controls`
 
 Remove `@storybook/addon-ondevice-controls` from `deviceAddons` and uninstall it. Until you do, it keeps working: the package is now an empty stub that registers nothing, so you still get one Controls panel (the built-in one), plus a warning in development reminding you to remove it.

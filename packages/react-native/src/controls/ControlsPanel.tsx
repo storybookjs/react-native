@@ -5,8 +5,9 @@ import type { Renderer } from 'storybook/internal/types';
 import React, { ComponentType, ReactElement, useCallback, useState } from 'react';
 import NoControlsWarning from './NoControlsWarning';
 import PropForm from './PropForm';
-import { getControlArgTypes } from './controlArgTypes';
+import { getControlArgTypes, type ArgTypes } from './controlArgTypes';
 import { useArgs } from './hooks';
+import { getServiceArgTypes, useServiceDocgen } from './serviceDocgen';
 
 export type { ArgType, ArgTypes } from './controlArgTypes';
 
@@ -52,14 +53,24 @@ const ControlsPanel = ({ api }: { api: API }) => {
 
   const [argsFromHook, updateArgs, resetArgs] = useArgs(storyId, store);
 
+  // With `features.docgenServer`, the component's props come from the channel server's docgen.
+  const docgen = useServiceDocgen(storyId, store._channel);
+
   const { argsObject, parameters } = React.useMemo(() => {
-    const { argTypes, parameters: storyParameters } = store.fromId(storyId);
+    const { argTypes, parameters: storyParameters, initialArgs } = store.fromId(storyId);
+
+    const rows: ArgTypes = docgen.enabled
+      ? getServiceArgTypes({
+          payload: docgen.payload,
+          story: { id: storyId, argTypes, parameters: storyParameters, initialArgs },
+        })
+      : argTypes;
 
     return {
       parameters: storyParameters,
-      argsObject: getControlArgTypes(argTypes, argsFromHook),
+      argsObject: getControlArgTypes(rows, argsFromHook),
     };
-  }, [store, storyId, argsFromHook]);
+  }, [store, storyId, argsFromHook, docgen.enabled, docgen.payload]);
 
   // Match the web Controls panel: an arg only counts once its control is enabled (not `control:
   // false`, `control.disable` or `table.disable`) and its `if` condition passes, so a story whose
@@ -86,6 +97,11 @@ const ControlsPanel = ({ api }: { api: API }) => {
   }, [resetArgs, setIsPristine]);
 
   if (showWarning) {
+    // Don't flash the warning while the component's docgen may still bring controls.
+    if (docgen.loading) {
+      return null;
+    }
+
     return <NoControlsWarning />;
   }
 
