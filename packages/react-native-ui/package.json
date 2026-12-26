@@ -75,6 +75,20 @@
     "react-native-svg": ">=14",
     "storybook": "^11.1.0"
   },
+  "peerDependenciesMeta": {
+    "@gorhom/bottom-sheet": {
+      "optional": true
+    },
+    "react-native-gesture-handler": {
+      "optional": true
+    },
+    "react-native-reanimated": {
+      "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
+    }
+  },
   "engines": {
     "node": ">=20.0.0"
   },
