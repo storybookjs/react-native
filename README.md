@@ -313,7 +313,7 @@ Generates the `.rnstorybook/storybook.requires` file in JavaScript instead of Ty
 
 Type: `boolean`, default: `true`
 
-Whether to include doc tools in the storybook.requires file. Doc tools provide additional documentation features and work with `babel-plugin-react-docgen-typescript`.
+Whether to include doc tools in the storybook.requires file. Doc tools provide additional documentation features and work with `babel-plugin-react-docgen-typescript`. With TypeScript 7 the plugin needs [extra setup](https://storybookjs.github.io/react-native/docs/intro/configuration/cli-configuration#typescript-7).
 
 #### liteMode
 
