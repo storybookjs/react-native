@@ -3,11 +3,11 @@
 A new docs site is being built for Storybook for React Native, you can find it at https://storybookjs.github.io/react-native/docs/intro/.
 
 > [!IMPORTANT]
-> This readme is for v10, for v9 docs see the [v9.1 docs](https://github.com/storybookjs/react-native/tree/v9.1.4).
+> This readme is for v11, for v10 docs see the [v10.7 docs](https://github.com/storybookjs/react-native/tree/v10.7.3).
 
 With Storybook for React Native you can design and develop individual React Native components without running your app.
 
-If you are migrating from 9 to 10 you can find the migration guide [here](https://github.com/storybookjs/react-native/blob/next/MIGRATION.md#from-version-9-to-10)
+If you are migrating from 10 to 11 you can find the migration guide [here](https://github.com/storybookjs/react-native/blob/next/MIGRATION.md#from-version-10-to-11)
 
 For more information about storybook visit: [storybook.js.org](https://storybook.js.org)
 
@@ -252,11 +252,11 @@ const meta = {
   ],
   parameters: {
     backgrounds: {
-      values: [
-        { name: 'red', value: '#f00' },
-        { name: 'green', value: '#0f0' },
-        { name: 'blue', value: '#00f' },
-      ],
+      options: {
+        red: { name: 'Red', value: '#f00' },
+        green: { name: 'Green', value: '#0f0' },
+        blue: { name: 'Blue', value: '#00f' },
+      },
     },
   },
 } satisfies Meta<typeof Button>;
@@ -269,11 +269,9 @@ For global decorators and parameters, you can add them to `preview.tsx` inside y
 ```tsx
 // .rnstorybook/preview.tsx
 import type { Preview } from '@storybook/react-native';
-import { withBackgrounds } from '@storybook/addon-ondevice-backgrounds';
 
 const preview: Preview = {
   decorators: [
-    withBackgrounds,
     (Story) => (
       <View style={{ flex: 1, color: 'blue' }}>
         <Story />
@@ -282,13 +280,15 @@ const preview: Preview = {
   ],
   parameters: {
     backgrounds: {
-      default: 'plain',
-      values: [
-        { name: 'plain', value: 'white' },
-        { name: 'warm', value: 'hotpink' },
-        { name: 'cool', value: 'deepskyblue' },
-      ],
+      options: {
+        plain: { name: 'Plain', value: 'white' },
+        warm: { name: 'Warm', value: 'hotpink' },
+        cool: { name: 'Cool', value: 'deepskyblue' },
+      },
     },
+  },
+  initialGlobals: {
+    backgrounds: { value: 'plain' },
   },
 };
 
@@ -297,17 +297,15 @@ export default preview;
 
 ## Addons
 
-The cli will install some basic addons for you such as controls and actions.
 Ondevice addons are addons that can render with the device ui that you see on the phone.
 
-Currently, the addons available are:
+Actions, Backgrounds and Controls are built into `@storybook/react-native` and enabled by default, so they need no extra package. To turn one off, set `features.ondeviceActions`, `features.ondeviceBackgrounds` or `features.ondeviceControls` to `false` in `main.ts`. `@storybook/addon-ondevice-actions`, `@storybook/addon-ondevice-backgrounds` and `@storybook/addon-ondevice-controls` are deprecated and can be removed.
 
-- [`@storybook/addon-ondevice-controls`](https://storybook.js.org/addons/@storybook/addon-ondevice-controls): adjust your components props in realtime
-- [`@storybook/addon-ondevice-actions`](https://storybook.js.org/addons/@storybook/addon-ondevice-actions): mock onPress calls with actions that will log information in the actions tab
+The other addon available is:
+
 - [`@storybook/addon-ondevice-notes`](https://storybook.js.org/addons/@storybook/addon-ondevice-notes): Add some Markdown to your stories to help document their usage
-- [`@storybook/addon-ondevice-backgrounds`](https://storybook.js.org/addons/@storybook/addon-ondevice-backgrounds): change the background of storybook to compare the look of your component against different backgrounds
 
-Install each one you want to use and add them to the `deviceAddons` list in `main.ts` as follows:
+Install it and add it to the `deviceAddons` list in `main.ts` as follows:
 
 ```ts
 // .rnstorybook/main.ts
@@ -315,12 +313,7 @@ import type { StorybookConfig } from '@storybook/react-native';
 
 const main: StorybookConfig = {
   // ... rest of config
-  deviceAddons: [
-    '@storybook/addon-ondevice-notes',
-    '@storybook/addon-ondevice-controls',
-    '@storybook/addon-ondevice-backgrounds',
-    '@storybook/addon-ondevice-actions',
-  ],
+  deviceAddons: ['@storybook/addon-ondevice-notes'],
 };
 
 export default main;
@@ -328,11 +321,11 @@ export default main;
 
 ### Using the addons in your story
 
-For details of each ondevice addon you can see the readme:
+For details of each ondevice addon, see its guide or readme:
 
-- [actions](https://github.com/storybookjs/react-native/tree/next/packages/ondevice-actions#readme)
-- [backgrounds](https://github.com/storybookjs/react-native/tree/next/packages/ondevice-backgrounds#readme)
-- [controls](https://github.com/storybookjs/react-native/tree/next/packages/ondevice-controls#readme)
+- [actions](https://storybookjs.github.io/react-native/docs/intro/configuration/actions) (built in)
+- [backgrounds](https://storybookjs.github.io/react-native/docs/intro/configuration/backgrounds) (built in)
+- [controls](https://storybookjs.github.io/react-native/docs/intro/configuration/controls) (built in)
 - [notes](https://github.com/storybookjs/react-native/tree/next/packages/ondevice-notes#readme)
 
 ## Hide/Show storybook
@@ -440,7 +433,7 @@ The location of your Storybook configuration directory, which includes `main.ts`
 
 Type: `boolean`, default: `true`
 
-Whether to include doc tools in the storybook.requires file. Doc tools provide additional documentation features and work with `babel-plugin-react-docgen-typescript`.
+Whether to include doc tools in the storybook.requires file. Doc tools provide additional documentation features and work with `babel-plugin-react-docgen-typescript`. With TypeScript 7 the plugin needs [extra setup](https://storybookjs.github.io/react-native/docs/intro/configuration/cli-configuration#typescript-7).
 
 #### liteMode
 
@@ -525,9 +518,7 @@ You can pass these parameters to getStorybookUI call in your storybook entry poi
 
 ## Feature Flags
 
-Feature flags let you opt into new functionality without breaking existing behavior. In the next major version, the behavior behind these flags will become the default and the flags will no longer be needed.
-
-Add them to the `features` object in `main.ts`:
+Feature flags turn built-in functionality on or off. Add them to the `features` object in `main.ts`:
 
 ```ts
 // .rnstorybook/main.ts
@@ -535,19 +526,21 @@ import type { StorybookConfig } from '@storybook/react-native';
 
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  deviceAddons: ['@storybook/addon-ondevice-controls'],
   features: {
-    ondeviceBackgrounds: true,
+    // Turn off the built-in Backgrounds panel
+    ondeviceBackgrounds: false,
   },
 };
 
 export default main;
 ```
 
-| Flag                   | Description                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ondeviceBackgrounds`  | New backgrounds API with globals-based configuration, full-screen support, and no extra package needed. Available from v10.3.                         |
-| `ondeviceInteractions` | Experimental. Built-in Interactions panel for play functions, with rerun, and web-style `canvas` and `userEvent` from `@storybook/react-native/test`. |
+| Flag                   | Default | Description                                                                                                                                                                                    |
+| ---------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ondeviceBackgrounds`  | `true`  | Built-in Backgrounds panel with globals-based configuration and full-screen backgrounds. Set to `false` to disable it. Added in v10.3, on by default since v11.                                |
+| `ondeviceActions`      | `true`  | Built-in Actions panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-actions`. Added in v11.                                                                              |
+| `ondeviceControls`     | `true`  | Built-in Controls panel. Set to `false` to disable it. Replaces `@storybook/addon-ondevice-controls`; the native date picker and slider are optional, with JavaScript fallbacks. Added in v11. |
+| `ondeviceInteractions` | `false` | Experimental. Built-in Interactions panel for play functions, with rerun, and web-style `canvas` and `userEvent` from `@storybook/react-native/test`. Set to `true` to enable it.              |
 
 For full documentation including configuration examples, see the [Feature Flags guide](https://storybookjs.github.io/react-native/docs/intro/configuration/feature-flags).
 

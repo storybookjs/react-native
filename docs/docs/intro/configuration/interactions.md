@@ -88,3 +88,4 @@ Special keys such as `{Enter}`, `hover`, `tab` and `selectOptions` aren't suppor
 
 - This is experimental and may change in any release.
 - Matchers from `@testing-library/jest-dom`, such as `toBeVisible`, need the DOM and don't work. Assert on values such as `textContent`, or on whether a query found an element.
+- `canvas` and `canvasElement` come from the wrapper around the story, so they aren't available if you pass `hasStoryWrapper: false` to `getStorybookUI`.

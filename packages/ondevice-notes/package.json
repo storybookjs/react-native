@@ -1,6 +1,6 @@
 {
   "name": "@storybook/addon-ondevice-notes",
-  "version": "11.0.0-next.1",
+  "version": "11.0.1",
   "description": "Write notes for your react-native Storybook stories.",
   "keywords": [
     "addon",
@@ -30,21 +30,21 @@
     "prepare": "tsdown"
   },
   "dependencies": {
-    "@storybook/react-native-theming": "^11.0.0-next.1"
+    "@storybook/react-native-theming": "^11.0.1"
   },
   "devDependencies": {
     "react-native-enriched-markdown": "^1.1.1",
     "react-native-markdown-display": "^7.0.2",
-    "storybook": "^11.0.0-beta.3",
+    "storybook": "^11.1.0",
     "tsdown": "^0.23.7",
     "typescript": "~6.0.3"
   },
   "peerDependencies": {
-    "@storybook/react": "^11.0.0-beta.1",
+    "@storybook/react": "^11.0.0",
     "react": "*",
     "react-native": "*",
     "react-native-enriched-markdown": "^1.1.1",
-    "storybook": "^11.0.0-beta.1"
+    "storybook": "^11.0.0"
   },
   "peerDependenciesMeta": {
     "react-native-enriched-markdown": {

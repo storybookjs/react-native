@@ -2,13 +2,30 @@ import type { StorybookConfig as StorybookConfigBase } from 'storybook/internal/
 import type { ReactNativeOptions } from '../Start';
 
 export type Features = {
-  /** Enable the built-in on-device backgrounds addon panel. */
+  /**
+   * The built-in on-device Backgrounds panel. On by default; set to `false` to disable it.
+   * @default true
+   */
   ondeviceBackgrounds?: boolean;
+  /**
+   * The built-in on-device actions addon panel. Enabled by default; set to `false` to disable it.
+   * Replaces `@storybook/addon-ondevice-actions`, which you can remove from `deviceAddons`.
+   * @default true
+   */
+  ondeviceActions?: boolean;
+  /**
+   * The built-in on-device Controls panel. On by default; set to `false` to turn it off.
+   * `@storybook/addon-ondevice-controls` is no longer needed, and the native date picker and
+   * slider are optional.
+   * @default true
+   */
+  ondeviceControls?: boolean;
   /**
    * Experimental. Enable the built-in on-device Interactions panel, which lists the steps and
    * assertions from a story's play function and can rerun it. Play functions run and get the
    * story's root element as `canvasElement`. Dispatching events on elements needs a React Native
    * version with `EventTarget` support on elements, currently the Canary release channel.
+   * @default false
    */
   ondeviceInteractions?: boolean;
 };

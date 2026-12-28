@@ -7,6 +7,7 @@ import {
 import { EVENTS, type Call } from 'storybook/internal/instrumenter';
 import { setStoryRoot } from '../components/StoryView/storyRoot';
 import { start } from '../Start';
+import { ADDON_ID } from './constants';
 import { formatCall } from './format';
 import { createInteractionsStore } from './store';
 
@@ -33,6 +34,7 @@ const setup = async (play: (context: PlayContext) => Promise<void>) => {
   const storyFile = {
     default: { title: 'Example/Form', component: () => null },
     Filled: { play },
+    Empty: {},
   };
   const view = start({
     annotations: [{ default: { parameters: {} } }],
@@ -48,9 +50,9 @@ const setup = async (play: (context: PlayContext) => Promise<void>) => {
   });
 
   // Stands in for `StoryView`, which attaches its wrapper as the story root.
-  const roots: object[] = [];
+  const roots: { id: string }[] = [];
   view._setStory = (context: { id: string }) => {
-    const root = { id: `root-${roots.length}` };
+    const root = { id: `${context.id}-root-${roots.length}` };
     roots.push(root);
     setStoryRoot(context.id, root);
   };
@@ -110,6 +112,37 @@ describe('ondeviceInteractions', () => {
     } finally {
       delete (window as { location?: unknown }).location;
     }
+  });
+
+  it('does not rerun a story when another one is selected while its run is being cancelled', async () => {
+    let runs = 0;
+    const { view, roots } = await setup(async () => {
+      runs += 1;
+      await wait(100);
+    });
+    await wait(30);
+
+    view._channel.emit(FORCE_REMOUNT, { storyId });
+    await view._preview.onSetCurrentStory({ storyId: 'example-form--empty' });
+    await wait(400);
+
+    expect(runs).toBe(1);
+    expect(roots.at(-1)?.id).toMatch(/^example-form--empty/);
+  });
+});
+
+describe('without ondeviceInteractions', () => {
+  it('does not run play functions or register the panel', async () => {
+    const { addons } = jest.requireMock('storybook/manager-api');
+    addons.register.mockClear();
+    const play = jest.fn(async () => {});
+
+    const { phases } = await setup(play);
+    await wait(100);
+
+    expect(phases).toContain('finished');
+    expect(play).not.toHaveBeenCalled();
+    expect(addons.register).not.toHaveBeenCalledWith(ADDON_ID, expect.anything());
   });
 });
 

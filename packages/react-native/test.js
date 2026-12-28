@@ -1,1 +1,1 @@
-module.exports = require('./dist/test.js');
+module.exports = require('./dist/test/index.js');
