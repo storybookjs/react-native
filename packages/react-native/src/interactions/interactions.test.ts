@@ -148,7 +148,7 @@ describe('without ondeviceInteractions', () => {
 
 describe('createInteractionsStore', () => {
   const storyId = 'example-form--filled';
-  const call = { id: `${storyId} [0] expect`, method: 'expect' } as Call;
+  const call = { id: `${storyId} [0] expect`, storyId, method: 'expect' } as Call;
   const logItem = { callId: call.id, status: 'done', ancestors: [] };
 
   const runStory = (channel: Channel) => {
@@ -158,7 +158,7 @@ describe('createInteractionsStore', () => {
     }
     channel.emit(EVENTS.CALL, call);
     channel.emit(STORY_RENDER_PHASE_CHANGED, { storyId, newPhase: 'finished' });
-    channel.emit(EVENTS.SYNC, { logItems: [logItem] });
+    channel.emit(EVENTS.SYNC, { storyId, logItems: [logItem] });
   };
 
   it('keeps the log when the story that is already shown is selected again', () => {
@@ -166,16 +166,55 @@ describe('createInteractionsStore', () => {
     const store = createInteractionsStore(channel);
     runStory(channel);
 
-    // Storybook prepares a render for the reselected story, then drops it.
+    // Storybook prepares a render for the reselected story, then drops it. The instrumenter resets
+    // its own log.
     channel.emit(SET_CURRENT_STORY, { storyId });
+    channel.emit(EVENTS.SYNC, { logItems: [] });
     channel.emit(STORY_RENDER_PHASE_CHANGED, { storyId, newPhase: 'preparing' });
-    channel.emit(EVENTS.SYNC, { logItems: [logItem] });
+    channel.emit(EVENTS.SYNC, { storyId, logItems: [] });
 
     expect(store.getState()).toMatchObject({
       renderPhase: 'finished',
       calls: { [call.id]: call },
       logItems: [logItem],
     });
+  });
+
+  it('clears the log when the story runs again', () => {
+    const channel = new Channel({});
+    const store = createInteractionsStore(channel);
+    runStory(channel);
+
+    channel.emit(STORY_RENDER_PHASE_CHANGED, { storyId, newPhase: 'loading' });
+
+    expect(store.getState()).toEqual({ storyId, renderPhase: 'loading', calls: {}, logItems: [] });
+  });
+
+  it("ignores what a deselected story's play function still does", () => {
+    const channel = new Channel({});
+    const store = createInteractionsStore(channel);
+    const other = 'example-form--slow';
+    channel.emit(SET_CURRENT_STORY, { storyId: other });
+    channel.emit(STORY_RENDER_PHASE_CHANGED, { storyId: other, newPhase: 'playing' });
+    runStory(channel);
+    const state = store.getState();
+
+    // The instrumenter records the call as the selected story's, and the step as the other's.
+    const stray = { id: `${storyId} [1] getByText`, storyId, status: 'error' } as Call;
+    const step = { id: `${other} [0] step`, storyId: other, status: 'error' } as Call;
+    channel.emit(EVENTS.CALL, stray);
+    channel.emit(EVENTS.CALL, step);
+    channel.emit(STORY_RENDER_PHASE_CHANGED, { storyId: other, newPhase: 'errored' });
+    channel.emit(EVENTS.SYNC, {
+      storyId,
+      logItems: [logItem, { callId: stray.id, status: 'error', ancestors: [] }],
+    });
+    channel.emit(EVENTS.SYNC, {
+      storyId: other,
+      logItems: [{ callId: step.id, status: 'error', ancestors: [] }],
+    });
+
+    expect(store.getState()).toEqual(state);
   });
 
   it('clears the log when another story is selected', () => {

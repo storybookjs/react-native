@@ -169,6 +169,35 @@ describe('userEvent', () => {
     ]);
   });
 
+  it('lets React render between actions, so handlers see the state left by the previous one', async () => {
+    // Like a component, passes new handlers in a later task than the event that set its state.
+    let agreed = false;
+    let submitted: boolean | undefined;
+    let onPress = () => {};
+    const render = () => {
+      const current = agreed;
+      onPress = () => (submitted = current);
+    };
+    render();
+    const toggle = element('RN:Switch', { value: false });
+    toggle.dispatchEvent.mockImplementation(() => {
+      agreed = true;
+      setImmediate(render);
+      return true;
+    });
+    const button = element('RN:View', { onClick: () => {} });
+    button.dispatchEvent.mockImplementation(() => {
+      onPress();
+      return true;
+    });
+    const user = createUserEvent();
+
+    await user.click(toggle);
+    await user.click(button);
+
+    expect(submitted).toBe(true);
+  });
+
   it('explains when elements cannot dispatch events', async () => {
     const button = element('RN:View', { onClick: () => {} });
     delete (button as Partial<FakeElement>).dispatchEvent;

@@ -9,7 +9,7 @@
 import { describeElement, getProps, type RNElement } from './elements';
 
 export type UserEventOptions = {
-  /** Milliseconds to wait between typed characters. Defaults to 0. */
+  /** Milliseconds to wait after each action and typed character. Defaults to 0, a single task. */
   delay?: number;
 };
 
@@ -39,8 +39,9 @@ function dispatch(element: RNElement, event: object) {
   element.dispatchEvent(event);
 }
 
-const wait = (ms: number) =>
-  ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+// Always waits for a task, even with no delay, so that React renders the state an event set before
+// the next event runs its handlers. Testing Library's `userEvent` does the same.
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function isDisabled(element: RNElement) {
   const props = getProps(element);
@@ -84,9 +85,10 @@ export function createUserEvent({ delay: defaultDelay = 0 }: UserEventOptions = 
       if (element.tagName === 'RN:Switch') {
         if (isDisabled(element)) return;
         dispatch(element, createEvent('change', { value: !getProps(element).value }));
-        return;
+      } else {
+        dispatch(getPressTarget(element), createEvent('click'));
       }
-      dispatch(getPressTarget(element), createEvent('click'));
+      await wait(defaultDelay);
     },
 
     async dblClick(element: RNElement) {
@@ -124,6 +126,7 @@ export function createUserEvent({ delay: defaultDelay = 0 }: UserEventOptions = 
       activeElement = element;
       if (getProps(element).editable === false) return;
       setValue(element, '');
+      await wait(defaultDelay);
     },
   };
 

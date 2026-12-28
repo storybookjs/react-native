@@ -8,6 +8,8 @@
  * Experimental: queries read props through React Native internals, and `userEvent` needs
  * `EventTarget` support on elements, currently in React Native's Canary release channel.
  */
+// Must come first, see `loadOrder.ts`.
+import '../loadOrder';
 import { instrument } from 'storybook/internal/instrumenter';
 import { within as _within } from './queries';
 import { createUserEvent, userEvent as _userEvent } from './userEvent';

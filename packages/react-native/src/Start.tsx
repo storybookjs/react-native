@@ -1,3 +1,5 @@
+// Must come first, see `loadOrder.ts`.
+import './loadOrder';
 import {
   composeConfigs,
   addons as previewAddons,
