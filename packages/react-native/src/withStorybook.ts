@@ -6,6 +6,7 @@ import { resolveEntryPoint, resolveStorybookEntry } from './metro/utils';
 import type { WithStorybookOptions } from './metro/utils';
 import { generate } from '../scripts/generate';
 import { createChannelServer } from './metro/channelServer';
+import { withOpenServicesMiddleware } from './metro/openServices';
 import { envVariableToBoolean, loadWebsocketEnvOverrides } from './env-tools';
 import { setTelemetryEnabled, telemetry } from 'storybook/internal/telemetry';
 
@@ -84,18 +85,33 @@ export function withStorybook<T extends unknown>(config: T, options: WithStorybo
     });
   }
 
+  // Metro serves the dev server's token to the app, so open services need Metro for now.
+  let openServices =
+    settings.experimental_openServices === true
+      ? {}
+      : settings.experimental_openServices || undefined;
+
+  if (openServices && !isMetroConfig(config)) {
+    console.warn('Storybook: experimental_openServices is only supported with Metro; ignoring it.');
+    openServices = undefined;
+  }
+
   generate({
     configPath,
     useJs,
     docTools,
     disableUI,
+    openServices,
     ...(websocketsOption != null || process.env.STORYBOOK_WS_HOST
       ? { host: generateHost, port, secured }
       : {}),
   });
 
   if (isMetroConfig(config)) {
-    return enhanceMetroConfig(config, { swap, liteMode, configPath }) as unknown as T;
+    const enhanced = enhanceMetroConfig(config, { swap, liteMode, configPath });
+    return (openServices
+      ? withOpenServicesMiddleware(enhanced, openServices)
+      : enhanced) as unknown as T;
   }
 
   return enhanceRepackConfig(config as Record<string, any>, { swap, liteMode, configPath }) as T;

@@ -54,6 +54,9 @@ module.exports = withRozenite(
     ...(configPath && { configPath }),
     websockets: storybookWebsockets,
     experimental_mcp: true,
+    // Plug the app into `pnpm storybook:web` (storybook dev on :6006, with storybook-addon-headless)
+    // so agents can drive it with `storybook tools runtime …`.
+    experimental_openServices: { storybookUrl: 'http://localhost:6006' },
   }),
   {
     include: ['@dannyhw/rozenite-storybook'],

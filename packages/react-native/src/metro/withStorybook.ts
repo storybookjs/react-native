@@ -7,6 +7,7 @@ import { createChannelServer } from './channelServer';
 import type { WebsocketsOptions } from '../types';
 import { envVariableToBoolean, loadWebsocketEnvOverrides } from '../env-tools';
 import { rewriteDocumentedPreviewImport } from './previewAlias';
+import { type OpenServicesOptions, withOpenServicesMiddleware } from './openServices';
 
 /**
  * Options for configuring Storybook with React Native.
@@ -50,6 +51,14 @@ interface WithStorybookOptions {
    * If websockets are disabled, MCP documentation tools still work but story selection is unavailable.
    */
   experimental_mcp?: boolean;
+
+  /**
+   * Experimental. Lets the app plug into a running `storybook dev` (with `storybook-addon-headless`
+   * in its addons) as a runtime that agents drive with `storybook tools runtime …`. Metro serves the
+   * dev server's token to the app at `/storybook/open-services`. Requires `storybook-addon-headless`
+   * to be installed in the app. `true` uses the defaults (`http://localhost:6006`).
+   */
+  experimental_openServices?: OpenServicesOptions | boolean;
 }
 
 type ResolveRequestFunction = (context: any, moduleName: string, platform: string | null) => any;
@@ -143,7 +152,11 @@ export function withStorybook(
     docTools = true,
     liteMode = false,
     experimental_mcp = false,
+    experimental_openServices,
   } = options;
+
+  const openServices: OpenServicesOptions | undefined =
+    experimental_openServices === true ? {} : experimental_openServices || undefined;
 
   const disableTelemetry = optionalEnvToBoolean(process.env.STORYBOOK_DISABLE_TELEMETRY);
   const server = envVariableToBoolean(process.env.STORYBOOK_SERVER, true);
@@ -242,12 +255,14 @@ export function withStorybook(
         host: generateHost,
         port,
         secured,
+        openServices,
       });
     } else {
       generate({
         configPath,
         useJs,
         docTools,
+        openServices,
       });
     }
   } else {
@@ -255,11 +270,14 @@ export function withStorybook(
       configPath,
       useJs,
       docTools,
+      openServices,
     });
   }
 
+  const configWithServer = openServices ? withOpenServicesMiddleware(config, openServices) : config;
+
   return {
-    ...config,
+    ...configWithServer,
     transformer: {
       ...config.transformer,
       unstable_allowRequireContext: true,

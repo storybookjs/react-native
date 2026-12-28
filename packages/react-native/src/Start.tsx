@@ -242,4 +242,7 @@ export function updateView(
   viewInstance._preview.onStoryIndexChanged().then(() => {
     viewInstance.createPreparedStoryMapping().then(() => viewInstance._forceRerender());
   });
+
+  // Open services: tell the dev server about stories that were added or removed.
+  viewInstance._openServicesConnection?.storiesChanged?.();
 }

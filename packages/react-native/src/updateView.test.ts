@@ -79,6 +79,17 @@ const updateArgs = (view: ReturnType<typeof start>, storyId: string) =>
   });
 
 describe('updateView', () => {
+  test('tells open services that the story index changed', async () => {
+    const { view } = await setup();
+    const storiesChanged = jest.fn();
+    view._openServicesConnection = { storiesChanged };
+
+    updateView(view, createAnnotations(), createStoryEntries('b'));
+
+    expect(storiesChanged).toHaveBeenCalledTimes(1);
+    expect(Object.keys(view._storyIndex.entries)).toEqual([basicId, secondId]);
+  });
+
   it('keeps args updates working after back-to-back updates', async () => {
     const { view, preview, lastRendered } = await setup();
 
