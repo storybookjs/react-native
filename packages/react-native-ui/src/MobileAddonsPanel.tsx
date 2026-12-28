@@ -105,7 +105,10 @@ export const MobileAddonsPanel = forwardRef<MobileAddonsPanelRef, MobileAddonsPa
         // keyboardBlurBehavior="restore"
         enableDismissOnClose
         enableHandlePanningGesture={true}
-        // enableContentPanningGesture={true}
+        // Only vertical drags move the sheet, so horizontal controls inside it (such as sliders)
+        // keep the gesture instead of having it taken over after a few points.
+        activeOffsetY={[-10, 10]}
+        failOffsetX={[-10, 10]}
         stackBehavior="replace"
         enableDynamicSizing={false}
         accessible={false}

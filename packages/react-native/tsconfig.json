@@ -4,6 +4,12 @@
     "rootDirs": ["./src", "./scripts"],
     "outDir": "dist/"
   },
-  "exclude": ["src/__tests__/**/*", "src/**/*.test.ts", "src/**/*.test.tsx"],
+  "exclude": [
+    "src/__tests__/**/*",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    // Copied to dist as they are, and TypeScript 7 can't emit declarations for them (TS6424)
+    "src/controls/optional-peers/*.js"
+  ],
   "include": ["src/**/*"]
 }

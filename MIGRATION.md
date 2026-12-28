@@ -5,6 +5,8 @@
     - [Update Storybook dependencies to 11.x](#update-storybook-dependencies-to-11x)
     - [On-device addons must be listed in `deviceAddons`](#on-device-addons-must-be-listed-in-deviceaddons)
     - [Move `storySort` to `storySorts` in main](#move-storysort-to-storysorts-in-main)
+    - [Backgrounds are built in and enabled by default](#backgrounds-are-built-in-and-enabled-by-default)
+    - [Controls are built in and enabled by default](#controls-are-built-in-and-enabled-by-default)
   - [From version 10.3 to 10.4](#from-version-103-to-104)
     - [Update your metro config](#update-your-metro-config)
     - [Simplify your App.tsx (or Expo Router routes)](#simplify-your-apptsx-or-expo-router-routes)
@@ -65,7 +67,9 @@ You need to update all Storybook dependencies to version 11.x. This includes:
 - `storybook` package (core)
 - `@storybook/react` package
 - `@storybook/react-native` package
-- All `@storybook/addon-ondevice-*` packages
+- `@storybook/addon-ondevice-notes`, if you use it
+
+You don't need to update `@storybook/addon-ondevice-actions`, `@storybook/addon-ondevice-backgrounds` or `@storybook/addon-ondevice-controls`: Actions, Backgrounds and Controls are now built into `@storybook/react-native`, so you can uninstall those three (see [Actions](#actions-is-built-into-storybookreact-native), [Backgrounds](#backgrounds-are-built-in-and-enabled-by-default) and [Controls](#controls-are-built-in-and-enabled-by-default) below).
 
 > Note: You can check the correct version by looking at the `peerDependencies`. Please refer to the [core Storybook migration guide](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md) for more details on the breaking changes in Storybook core v11.
 
@@ -76,9 +80,6 @@ You need to update all Storybook dependencies to version 11.x. This includes:
   "devDependencies": {
     "@storybook/react-native": "^11.0.0",
     "@storybook/react": "^11.0.0",
-    "@storybook/addon-ondevice-controls": "^11.0.0",
-    "@storybook/addon-ondevice-actions": "^11.0.0",
-    "@storybook/addon-ondevice-backgrounds": "^11.0.0",
     "@storybook/addon-ondevice-notes": "^11.0.0",
     "storybook": "^11.0.0"
   }
@@ -89,19 +90,19 @@ You need to update all Storybook dependencies to version 11.x. This includes:
 
 `.rnstorybook/main.ts` no longer reads `addons`. Entries left there are ignored and are not written into `storybook.requires`.
 
-Move every entry into `deviceAddons`. That includes `@storybook/addon-ondevice-*`, other addons you bundle with the app, and local paths. A web Storybook config, such as `@storybook/react-native-web-vite` in `.storybook/main.ts`, keeps its own `addons` field. `definePreview({ addons })` is also unchanged: that array is preview annotations, not the main-config list.
+Move every entry into `deviceAddons`. That includes `@storybook/addon-ondevice-notes`, other addons you bundle with the app, and local paths. Actions, Backgrounds and Controls are now built in, so don't move `@storybook/addon-ondevice-actions`, `@storybook/addon-ondevice-backgrounds` or `@storybook/addon-ondevice-controls`; remove them instead (see the sections below). A web Storybook config, such as `@storybook/react-native-web-vite` in `.storybook/main.ts`, keeps its own `addons` field. `definePreview({ addons })` is also unchanged: that array is preview annotations, not the main-config list.
 
 ```ts
 // Before (.rnstorybook/main.ts)
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  addons: ['@storybook/addon-ondevice-controls', '@storybook/addon-ondevice-actions'],
+  addons: ['@storybook/addon-ondevice-notes', './local-addon/register'],
 };
 
 // After
 const main: StorybookConfig = {
   stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
-  deviceAddons: ['@storybook/addon-ondevice-controls', '@storybook/addon-ondevice-actions'],
+  deviceAddons: ['@storybook/addon-ondevice-notes', './local-addon/register'],
 };
 ```
 
@@ -148,6 +149,124 @@ export default defineMain({
 ```
 
 Comparator functions need to be moved by hand. They work in `storySorts`, but they are copied into `storybook.requires` from their source, so they can't use imports or variables from outside their own body.
+
+### Actions is built into `@storybook/react-native`
+
+The on-device Actions panel now ships with `@storybook/react-native` and is enabled by default. `@storybook/addon-ondevice-actions` is deprecated and is now an empty stub: its `register` adds nothing, so the panel you see comes from `@storybook/react-native`.
+
+Remove the package from `deviceAddons` and uninstall it:
+
+```ts
+// Before (.rnstorybook/main.ts)
+const main: StorybookConfig = {
+  stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
+  deviceAddons: ['@storybook/addon-ondevice-notes', '@storybook/addon-ondevice-actions'],
+};
+
+// After
+const main: StorybookConfig = {
+  stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
+  deviceAddons: ['@storybook/addon-ondevice-notes'],
+};
+```
+
+```sh
+npm uninstall @storybook/addon-ondevice-actions
+```
+
+If you leave it listed, nothing breaks: you still get a single Actions panel, and a warning is logged once in development. Your stories don't need to change.
+
+To turn the Actions panel off, set `features: { ondeviceActions: false }` in `.rnstorybook/main.ts`.
+
+### Backgrounds are built in and enabled by default
+
+The Backgrounds panel that shipped behind `features.ondeviceBackgrounds` in 10.3 is now on by default. You don't need `@storybook/addon-ondevice-backgrounds` anymore. Stories without `parameters.backgrounds` don't change: no background is applied until you configure options.
+
+To turn the built-in panel off, set the flag to `false`:
+
+```ts
+// .rnstorybook/main.ts
+const main: StorybookConfig = {
+  stories: ['../components/**/*.stories.?(ts|tsx|js|jsx)'],
+  features: {
+    ondeviceBackgrounds: false,
+  },
+};
+```
+
+If you had `ondeviceBackgrounds: true`, you can remove it.
+
+`@storybook/addon-ondevice-backgrounds` is deprecated and kept as a compatibility stub, so existing projects don't break. Its `register` entry registers nothing and logs a warning in development, and `withBackgrounds` renders the story unchanged so backgrounds aren't applied twice. The built-in panel still reads the legacy `values` array and `default` name: values are keyed by `name`, and `default` (or the first value) is applied while no `backgrounds` global is set.
+
+To finish migrating:
+
+1. Remove `'@storybook/addon-ondevice-backgrounds'` from `deviceAddons`.
+2. Remove `withBackgrounds` from your preview `decorators`.
+3. Uninstall the package.
+4. Optionally move from `values`/`default` to `options` and `initialGlobals`:
+
+```diff
+ // .rnstorybook/preview.tsx
+-import { withBackgrounds } from '@storybook/addon-ondevice-backgrounds';
+
+ const preview: Preview = {
+-  decorators: [withBackgrounds],
+   parameters: {
+     backgrounds: {
+-      default: 'plain',
+-      values: [
+-        { name: 'plain', value: 'white' },
+-        { name: 'dark', value: '#333' },
+-      ],
++      options: {
++        plain: { name: 'Plain', value: 'white' },
++        dark: { name: 'Dark', value: '#333' },
++      },
+     },
+   },
++  initialGlobals: {
++    backgrounds: { value: 'plain' },
++  },
+ };
+```
+
+A story-level `default` becomes `globals: { backgrounds: { value: 'dark' } }` on that story. Stories with `parameters.backgrounds.disable: true` now also get no background, matching Storybook web. See the [Backgrounds guide](https://storybookjs.github.io/react-native/docs/intro/configuration/backgrounds).
+
+### Controls are built in and enabled by default
+
+The Controls panel is now part of `@storybook/react-native` and is **on by default**. You no longer need `@storybook/addon-ondevice-controls`.
+
+1. Remove `@storybook/addon-ondevice-controls` from `deviceAddons` in `.rnstorybook/main.ts` and uninstall it.
+2. Restart your bundler so `storybook.requires.ts` is regenerated.
+
+```diff
+ const main: StorybookConfig = {
+   deviceAddons: [
+-    '@storybook/addon-ondevice-controls',
+     '@storybook/addon-ondevice-notes',
+   ],
+ };
+```
+
+If you leave it in place, nothing breaks: `@storybook/addon-ondevice-controls` v11 is an empty stub whose `register` does nothing, so you still get exactly one Controls panel, plus a warning in development asking you to remove it.
+
+`@react-native-community/datetimepicker` and `@react-native-community/slider` are now **optional**:
+
+- Install and link them (rebuild the app) if you want the native date/time pickers and the native slider.
+- Without them, or in Expo Go, on tvOS/macOS or before a rebuild, the `date` control uses a JavaScript wheel picker (month, day and year, or hours and minutes) in the same bottom sheet and range controls use a JavaScript slider. A package that's installed but not linked falls back too, with a warning in development.
+- `react-native-modal-datetime-picker` is no longer used; uninstall it if nothing else needs it.
+
+To turn the built-in panel off, set the feature flag to `false`:
+
+```ts
+const main: StorybookConfig = {
+  features: {
+    ondeviceControls: false,
+  },
+};
+```
+
+If you imported `getControlArgTypes` or `hasEnabledControl` from `@storybook/addon-ondevice-controls/dist/controlArgTypes`, import them from `@storybook/react-native/controls`. The old path is removed.
 
 ## From version 10.3 to 10.4
 
