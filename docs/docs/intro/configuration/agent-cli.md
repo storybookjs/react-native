@@ -24,7 +24,7 @@ npx sb-rn stories list                     # every story id, grouped by title
 
 ## Drive the device
 
-These commands talk to the channel server, so the app must be running with Storybook open and the channel server enabled. Set `websockets` (or `experimental_mcp`) in your [Metro](./metro-configuration.md) or Re.Pack config:
+These commands talk to the channel server, so the app must be running with Storybook open and WebSockets enabled. Set `websockets` in your [Metro](./metro-configuration.md) or Re.Pack config (`experimental_mcp` on its own starts the server without WebSockets, so it can't reach the device):
 
 ```js
 module.exports = withStorybook(config, {

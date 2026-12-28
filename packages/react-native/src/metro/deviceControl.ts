@@ -6,9 +6,15 @@ const MAX_DEVICE_TIMEOUT_MS = 60_000;
 
 /**
  * When the requested story is already on screen the device may not render it again, so selecting
- * it resolves after this grace period instead of waiting for a storyRendered event.
+ * it settles after this grace period instead of waiting for a storyRendered event.
  */
 const ALREADY_RENDERED_GRACE_MS = 500;
+
+/**
+ * Storybook reports a story as rendered once it hands it to React, which is before React renders
+ * the component. Waits this long after storyRendered for an error the component throws.
+ */
+const RENDER_ERROR_SETTLE_MS = 200;
 
 export type DeviceControlErrorCode =
   | 'invalid-input'
@@ -74,6 +80,8 @@ type DeviceEvent =
 
 interface DeviceRecord extends DeviceState {
   lastRenderedAt: number;
+  /** `storyId` changes when a story is prepared; this only changes once one has rendered. */
+  renderedStoryId?: string;
   reportsPreview: boolean;
 }
 
@@ -274,7 +282,12 @@ export function createDeviceControl(wss: WebSocketServer, options: DeviceControl
     return {
       currentStoryId: latest?.storyId,
       devices: previews.map(
-        ({ lastRenderedAt: _lastRenderedAt, reportsPreview: _reportsPreview, ...device }) => device
+        ({
+          lastRenderedAt: _lastRenderedAt,
+          renderedStoryId: _renderedStoryId,
+          reportsPreview: _reportsPreview,
+          ...device
+        }) => device
       ),
       connectedClients: open.length,
     };
@@ -391,12 +404,14 @@ export function createDeviceControl(wss: WebSocketServer, options: DeviceControl
       switch (event.type) {
         case 'storyRendered':
           device.storyId = event.storyId;
+          device.renderedStoryId = event.storyId;
           device.lastRenderedAt = Date.now();
-          device.lastError = undefined;
           break;
         case 'storyPrepared':
           device.storyId = event.storyId;
           device.args = event.args ?? device.args;
+          // Cleared here and not on storyRendered, which can arrive after the error.
+          device.lastError = undefined;
           break;
         case 'storyArgsUpdated':
           if (event.storyId === device.storyId) {
@@ -438,7 +453,18 @@ export function createDeviceControl(wss: WebSocketServer, options: DeviceControl
   ): Promise<{ storyId: string }> => {
     ensureDevice();
 
-    const isAlreadyRendered = openDevices().some(([, device]) => device.storyId === storyId);
+    const findRenderError = () =>
+      openDevices()
+        .map(([, device]) => device)
+        .find((device) => device.storyId === storyId && device.lastError?.storyId === storyId)
+        ?.lastError;
+
+    // Neither a story that rendered nor one that failed renders again when it is selected twice.
+    const isAlreadySettled =
+      findRenderError() !== undefined ||
+      openDevices().some(
+        ([, device]) => device.storyId === storyId && device.renderedStoryId === storyId
+      );
     const render = waitFor(
       (event) => (event.type === 'storyRendered' && event.storyId === storyId ? true : undefined),
       resolveTimeout(timeoutMs, DEFAULT_DEVICE_TIMEOUT_MS),
@@ -448,7 +474,7 @@ export function createDeviceControl(wss: WebSocketServer, options: DeviceControl
     broadcast({ type: 'setCurrentStory', args: [{ viewMode: 'story', storyId }] });
 
     try {
-      if (isAlreadyRendered) {
+      if (isAlreadySettled) {
         const grace = new Promise<void>((resolve) =>
           setTimeout(resolve, ALREADY_RENDERED_GRACE_MS)
         );
@@ -456,6 +482,13 @@ export function createDeviceControl(wss: WebSocketServer, options: DeviceControl
         render.cancel();
       } else {
         await render.promise;
+        await new Promise((resolve) => setTimeout(resolve, RENDER_ERROR_SETTLE_MS));
+      }
+
+      const renderError = findRenderError();
+
+      if (renderError) {
+        throw new DeviceControlError('render-error', renderError.message);
       }
     } catch (error) {
       const explained =

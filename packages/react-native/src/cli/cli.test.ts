@@ -159,6 +159,18 @@ describe('createChannelClient', () => {
 
     await expect(client.getState()).rejects.toMatchObject({ code: 'unreachable' });
   });
+
+  test('gives the reason when localhost refuses both IPv4 and IPv6', async () => {
+    const cause = Object.assign(new AggregateError([]), { code: 'ECONNREFUSED' });
+    jest.spyOn(global, 'fetch').mockRejectedValueOnce(new TypeError('fetch failed', { cause }));
+    const client = createChannelClient({ url: 'http://localhost:7007', source: 'default' }, 1000);
+
+    await expect(client.getState()).rejects.toMatchObject({
+      code: 'unreachable',
+      message: expect.stringMatching(/\(ECONNREFUSED\)$/),
+    });
+    jest.restoreAllMocks();
+  });
 });
 
 describe('skills', () => {

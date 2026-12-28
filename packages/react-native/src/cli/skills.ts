@@ -47,7 +47,7 @@ ${componentDocsCommands}
 
 ## 3. Check the stories on the device
 
-These commands drive the app through the Storybook channel server, so the app must be running with Storybook open and the channel server enabled (the \`websockets\` or \`experimental_mcp\` option of \`withStorybook\`).
+These commands drive the app through the Storybook channel server, so the app must be running with Storybook open and WebSockets enabled (the \`websockets\` option of \`withStorybook\`).
 
 \`\`\`sh
 npx sb-rn status                                     # connected devices, current story, args, globals

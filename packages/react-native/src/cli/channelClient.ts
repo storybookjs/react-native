@@ -78,14 +78,16 @@ export function createChannelClient(endpoint: ChannelEndpoint, deviceTimeoutMs: 
         signal: abort.signal,
       });
     } catch (error) {
+      const cause = error instanceof Error ? (error.cause as NodeJS.ErrnoException) : undefined;
+      // `localhost` that refuses both IPv4 and IPv6 is an AggregateError without a message.
+      const reason = cause?.message || cause?.code;
+
       throw new CliError(
         `Could not reach the Storybook channel server at ${endpoint.url}.\n` +
           'Start your app with its bundler, and enable the channel server with the `websockets` ' +
-          'or `experimental_mcp` option of `withStorybook` in the Metro (or Re.Pack) config. ' +
+          'option of `withStorybook` in the Metro (or Re.Pack) config. ' +
           'Pass --port or --url if it runs elsewhere.' +
-          (error instanceof Error && error.cause instanceof Error
-            ? `\n(${error.cause.message})`
-            : ''),
+          (reason ? `\n(${reason})` : ''),
         'unreachable'
       );
     } finally {

@@ -223,16 +223,19 @@ export function createProgram() {
         importPath,
       }));
 
-      const lines = ['# Stories'];
-      let title: string | undefined;
+      // Story sorting can interleave the stories of different titles, so collect them per title.
+      const storiesByTitle = new Map<string, string[]>();
 
       for (const entry of entries) {
-        if (entry.title !== title) {
-          title = entry.title;
-          lines.push('', `## ${title}`);
-        }
+        const titleStories = storiesByTitle.get(entry.title) ?? [];
+        titleStories.push(`- ${entry.name}: \`${entry.id}\``);
+        storiesByTitle.set(entry.title, titleStories);
+      }
 
-        lines.push(`- ${entry.name}: \`${entry.id}\``);
+      const lines = ['# Stories'];
+
+      for (const [title, titleStories] of storiesByTitle) {
+        lines.push('', `## ${title}`, ...titleStories);
       }
 
       print(globals, lines.join('\n'), entries);

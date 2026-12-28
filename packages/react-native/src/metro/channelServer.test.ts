@@ -392,15 +392,17 @@ type StoryArgs = Record<string, unknown>;
 
 /**
  * Answers channel commands the way the preview on a device does, for the stories it knows. Stories
- * listed in `failing` throw while rendering, unknown stories are reported missing.
+ * listed in `failing` throw before they render, those in `crashing` have a component that throws once
+ * React renders it, and unknown stories are reported missing.
  */
 async function connectFakeDevice(
   port: number,
   initialArgs: Record<string, StoryArgs>,
-  { failing = [] as string[] } = {}
+  { failing = [] as string[], crashing = [] as string[] } = {}
 ): Promise<WebSocket> {
   const ws = await connectWebSocket(port);
   const args: Record<string, StoryArgs> = JSON.parse(JSON.stringify(initialArgs));
+  let currentStoryId: string | undefined;
   const emit = (type: string, ...eventArgs: unknown[]) =>
     ws.send(JSON.stringify({ type, args: eventArgs }));
 
@@ -412,8 +414,24 @@ async function connectFakeDevice(
 
     switch (type) {
       case 'setCurrentStory':
+        if (payload.storyId === currentStoryId) {
+          // Storybook does not render the current story again, whether it rendered or failed.
+          emit('storyUnchanged', payload.storyId);
+          break;
+        }
+
+        currentStoryId = payload.storyId;
+
         if (failing.includes(payload.storyId)) {
+          emit('storyPrepared', { id: payload.storyId, args: {} });
           emit('storyThrewException', { name: 'TypeError', message: 'boom', stack: '' });
+        } else if (crashing.includes(payload.storyId)) {
+          emit('storyPrepared', { id: payload.storyId, args: {} });
+          emit('storyRendered', payload.storyId);
+          setTimeout(
+            () => emit('storyThrewException', { name: 'TypeError', message: 'crash', stack: '' }),
+            50
+          );
         } else if (!args[payload.storyId]) {
           emit('storyMissing', payload.storyId);
         } else {
@@ -649,6 +667,36 @@ describe('channel server device control endpoints', () => {
         lastError: expect.objectContaining({ message: 'TypeError: boom' }),
       }),
     ]);
+  });
+
+  test('fails a selection when the component throws after storyRendered', async () => {
+    ws = await connectFakeDevice(port, initialArgs, { crashing: ['button--crash'] });
+
+    const response = await selectStory('button--crash');
+
+    expect(response.statusCode).toBe(422);
+    expect(response.json).toEqual(
+      expect.objectContaining({ code: 'render-error', error: 'TypeError: crash' })
+    );
+
+    expect((await selectStory('button--basic')).statusCode).toBe(200);
+    const state = await channelRequest({ port, method: 'GET', path: '/state' });
+    expect(state.json.devices[0].lastError).toBeUndefined();
+  });
+
+  test('fails again when the story that threw is still selected', async () => {
+    ws = await connectFakeDevice(port, initialArgs, { failing: ['button--broken'] });
+
+    await selectStory('button--broken');
+    const response = await selectStory('button--broken');
+
+    expect(response.statusCode).toBe(422);
+    expect(response.json).toEqual(
+      expect.objectContaining({ code: 'render-error', error: 'TypeError: boom' })
+    );
+
+    expect((await selectStory('button--basic')).statusCode).toBe(200);
+    expect((await selectStory('button--basic')).statusCode).toBe(200);
   });
 
   test('suggests stories of the same component when a story id is not in the index', async () => {
