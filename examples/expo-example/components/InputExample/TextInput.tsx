@@ -14,13 +14,7 @@ export type InputProps = {
   onChangeText?: (text: string) => void;
   defaultValue?: string;
   keyboardType?:
-    | 'default'
-    | 'number-pad'
-    | 'decimal-pad'
-    | 'numeric'
-    | 'email-address'
-    | 'phone-pad'
-    | 'url';
+    'default' | 'number-pad' | 'decimal-pad' | 'numeric' | 'email-address' | 'phone-pad' | 'url';
 };
 
 export const Input = ({

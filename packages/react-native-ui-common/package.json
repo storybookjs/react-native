@@ -36,7 +36,7 @@
     "@nozbe/microfuzz": "^1.0.0",
     "@storybook/react": "^11.1.0",
     "@storybook/react-native-theming": "^11.0.1",
-    "es-toolkit": "^1.53.2",
+    "es-toolkit": "^1.54.0",
     "memoizerific": "^1.11.3",
     "ts-dedent": "^2.3.0"
   },

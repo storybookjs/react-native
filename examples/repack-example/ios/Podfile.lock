@@ -1,7 +1,7 @@
 PODS:
   - boost (1.84.0):
     - ReactNativeDependencies
-  - callstack-repack (5.4.3):
+  - callstack-repack (5.5.1):
     - hermes-engine
     - JWTDecode (~> 3.0.0)
     - RCTRequired
@@ -1938,7 +1938,7 @@ PODS:
     - React-utils (= 0.88.2)
     - ReactNativeDependencies
   - ReactNativeDependencies (0.88.2)
-  - ReactNativeEnrichedMarkdown (1.1.1):
+  - ReactNativeEnrichedMarkdown (1.2.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2323,7 +2323,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   boost: 8502bfdc46e2804408af2e163049ece181009af4
-  callstack-repack: f1a00c4ba77cf5b6f914ca694f82f1224c94b7b2
+  callstack-repack: e59e6b63e358af3f0305c737f8b0c6d207b64c5d
   DoubleConversion: 501a575c40c0b50c89685762dd3e415e6bb26fb0
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4
   FBLazyVector: cda44267cd9e00fbd5ee24a235285661196430b9
@@ -2413,7 +2413,7 @@ SPEC CHECKSUMS:
   ReactCodegen: a4cbd7ceef995aa060978e63498c034f7c460298
   ReactCommon: e82bb452445a5cd69894437db86bfa6730ea1e0a
   ReactNativeDependencies: fdca3950d3fa317e8fc97d7690e9385aacd44720
-  ReactNativeEnrichedMarkdown: 765b3444b9d6e523cc75d83e2fb40236f2f9f79f
+  ReactNativeEnrichedMarkdown: b6c4512422696725e80088afab322be431945058
   ReactNativeHost: f7120f0a75150bb8fa3bd309b60e98aa8e025147
   ReactTestApp-DevSupport: 8c34bc3b9ee42c553e27be2172ac331d414fc852
   ReactTestApp-Resources: 1bd9ff10e4c24f2ad87101a32023721ae923bccf
