@@ -36,7 +36,7 @@
     "@nozbe/microfuzz": "^1.0.0",
     "@storybook/react": "^11.1.0",
     "@storybook/react-native-theming": "^11.0.1",
-    "es-toolkit": "^1.53.2",
+    "es-toolkit": "^1.54.0",
     "memoizerific": "^1.11.3",
     "ts-dedent": "^2.3.0"
   },
@@ -44,7 +44,7 @@
     "@types/react": "~19.3.0",
     "react-native": "0.88.2",
     "storybook": "^11.1.0",
-    "tsdown": "^0.23.7",
+    "tsdown": "0.23.7",
     "typescript": "~6.0.3"
   },
   "peerDependencies": {

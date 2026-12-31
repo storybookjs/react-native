@@ -123,12 +123,8 @@ Global decorators and parameters:
 import { Preview } from '@storybook/react-native';
 
 const preview: Preview = {
-  decorators: [
-    /* ... */
-  ],
-  parameters: {
-    /* ... */
-  },
+  decorators: [/* ... */],
+  parameters: {/* ... */},
 };
 
 export default preview;
