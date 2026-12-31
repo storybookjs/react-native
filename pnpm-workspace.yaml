@@ -25,18 +25,20 @@ overrides:
   postcss-colormin>colord: 2.13.0
   postcss-minify-gradients>colord: 2.13.0
   # Test-only: jest@30.5.2 (latest) allows glob@^13 and test-exclude@7 (via babel-plugin-istanbul) allows glob@^10/minimatch@^9,
-  # but the glob and minimatch advisories are only patched in glob@14.0.2+ and minimatch@11.0.1+.
-  '@jest/reporters>glob': 14.0.6
-  jest-config>glob: 14.0.6
-  jest-runtime>glob: 14.0.6
-  test-exclude>glob: 14.0.6
-  test-exclude>minimatch: 11.0.8
+  # but the glob and minimatch advisories are only patched in glob@15.0.14+ and minimatch@11.0.25+.
+  '@jest/reporters>glob': 15.0.20
+  jest-config>glob: 15.0.20
+  jest-runtime>glob: 15.0.20
+  test-exclude>glob: 15.0.20
+  test-exclude>minimatch: 11.0.31
   # Web Storybook tooling: @storybook/react-vite@11 peers on @joshwooding/vite-plugin-react-docgen-typescript@^0.7 (glob@^13); 0.8+ drops glob but is outside that range.
-  '@joshwooding/vite-plugin-react-docgen-typescript>glob': 14.0.6
-  # Expo CLI tooling: @expo/fingerprint@0.21.10 (latest) allows minimatch@^10, but the minimatch advisory is only patched in 11.0.1+.
-  '@expo/fingerprint>minimatch': 11.0.8
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': 15.0.20
+  # Expo CLI tooling: @expo/fingerprint@0.22.0 allows minimatch@^10, but the minimatch advisories are only patched in 11.0.25+.
+  '@expo/fingerprint>minimatch': 11.0.31
   # Required until webpack-dev-server drops sockjs: sockjs@0.3.24 pins uuid@^8, but the uuid advisory is only patched in 11.1.1+.
   sockjs>uuid: 11.1.1
+  # Docs-only: sockjs@0.3.24 (via webpack-dev-server) pins websocket-driver@^0.7.4, but the advisories are only patched in 0.8.3+.
+  websocket-driver: 0.8.3
   # Required until Expo's xcode dependency updates: xcode@3.0.1 pins uuid@^7, but the uuid advisory is only patched in 11.1.1+.
   xcode>uuid: 11.1.1
   # Reanimated must be a singleton in React Native apps; mixed versions crash at runtime.
