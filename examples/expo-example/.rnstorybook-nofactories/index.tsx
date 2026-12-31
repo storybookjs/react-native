@@ -1,5 +1,5 @@
 import { view } from './storybook.requires';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storage } from '../.rnstorybook/storage';
 import { LiteUI } from '@storybook/react-native-ui-lite';
 import { StatusBar, View } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -9,10 +9,7 @@ const isLiteUI = process.env.EXPO_PUBLIC_LITE_UI === 'true';
 
 const StorybookUIRoot = view.getStorybookUI({
   shouldPersistSelection: true,
-  storage: {
-    getItem: AsyncStorage.getItem,
-    setItem: AsyncStorage.setItem,
-  },
+  storage,
   enableWebsockets: true,
 
   CustomUIComponent: isScreenshotTesting
