@@ -274,15 +274,31 @@ const StorybookUIRoot = view.getStorybookUI({
 });
 ```
 
+#### Expo SQLite (Expo)
+
+In Expo projects you can use the AsyncStorage-compatible API from `expo-sqlite`:
+
+```ts
+import { view } from './storybook.requires';
+import Storage from 'expo-sqlite/kv-store';
+
+const StorybookUIRoot = view.getStorybookUI({
+  storage: {
+    getItem: (key) => Storage.getItem(key),
+    setItem: (key, value) => Storage.setItem(key, value),
+  },
+});
+```
+
 #### MMKV (High Performance)
 
 If you prefer using MMKV for better performance:
 
 ```ts
 import { view } from './storybook.requires';
-import { MMKV } from 'react-native-mmkv';
+import { createMMKV } from 'react-native-mmkv';
 
-const storage = new MMKV();
+const storage = createMMKV();
 
 const StorybookUIRoot = view.getStorybookUI({
   storage: {
