@@ -46,14 +46,13 @@ The CLI sets everything up for you — it wraps your bundler config with `withSt
 
 When you set `STORYBOOK_ENABLED=true`, the wrapper automatically swaps your app's entry point with Storybook's entry point. When the variable is not set, your app runs normally with zero Storybook code in the bundle.
 
-The CLI adds these scripts to your `package.json`:
+In an Expo project, the CLI adds these scripts to your `package.json`:
 
 ```json
 {
   "scripts": {
-    "storybook": "STORYBOOK_ENABLED=true expo start",
-    "storybook:ios": "STORYBOOK_ENABLED=true expo start --ios",
-    "storybook:android": "STORYBOOK_ENABLED=true expo start --android"
+    "storybook:ios": "cross-env STORYBOOK_ENABLED=true expo start --ios",
+    "storybook:android": "cross-env STORYBOOK_ENABLED=true expo start --android"
   }
 }
 ```
@@ -61,17 +60,18 @@ The CLI adds these scripts to your `package.json`:
 Then run:
 
 ```sh
-npm run storybook
+npm run storybook:ios
+# or
+npm run storybook:android
 ```
 
-:::note[Windows]
-Use `cross-env` to set environment variables on Windows:
+The CLI also installs `cross-env`, so these scripts work on Windows too.
+
+To start the dev server without opening a simulator or emulator, add a `storybook` script yourself:
 
 ```json
 "storybook": "cross-env STORYBOOK_ENABLED=true expo start"
 ```
-
-:::
 
 :::tip[Bundler configuration]
 The CLI automatically wraps your `metro.config.js` with `withStorybook`. If you need to customize this — for example to chain it with other wrappers like `withNativeWind` — see [Metro Configuration](../configuration/metro-configuration.md) or [Manual Setup](./manual-setup.md).
