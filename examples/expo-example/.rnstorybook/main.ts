@@ -25,6 +25,9 @@ export default defineMain({
   reactNative: {
     playFn: false,
   },
+  features: {
+    ondeviceInteractions: true,
+  },
 
   framework: '@storybook/react-native',
 });

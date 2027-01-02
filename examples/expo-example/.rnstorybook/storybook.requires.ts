@@ -71,6 +71,11 @@ globalThis.STORYBOOK_WEBSOCKET = {
 
 module?.hot?.accept?.();
 
+globalThis.FEATURES = {
+  ...globalThis.FEATURES,
+  ondeviceInteractions: true,
+};
+
 const options = {
   "playFn": false
 }

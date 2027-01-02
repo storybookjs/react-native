@@ -45,6 +45,7 @@ export default defineConfig((options) => {
       'src/stub.tsx',
       'src/node.ts',
       'src/controls/index.ts',
+      'src/test/index.ts',
     ],
     format: ['cjs'],
     fixedExtension: false,
@@ -78,6 +79,7 @@ export default defineConfig((options) => {
             'src/repack/withStorybook.ts',
             'src/node.ts',
             'src/controls/index.ts',
+            'src/test/index.ts',
           ],
           resolve: true,
         }

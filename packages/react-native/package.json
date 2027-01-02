@@ -27,6 +27,7 @@
     "./node": "./dist/node.js",
     "./preview": "./dist/preview.js",
     "./polyfills": "./dist/polyfills.js",
+    "./test": "./dist/test/index.js",
     "./scripts/generate": "./scripts/generate.js",
     "./preset": "./preset.js",
     "./stub": "./dist/stub.js"
