@@ -1,6 +1,8 @@
 import { styled, useTheme } from '@storybook/react-native-theming';
 import React, { useCallback, useMemo } from 'react';
 import { Keyboard, View, ViewStyle } from 'react-native';
+import { STORY_THREW_EXCEPTION } from 'storybook/internal/core-events';
+import { addons } from 'storybook/internal/preview-api';
 import { useStoryContext } from '../../hooks';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -66,9 +68,14 @@ const StoryView = ({
     } satisfies ViewStyle;
   }, [theme.background?.content, context?.parameters?.layout, storyBackgroundColor]);
 
-  const onError = useCallback(() => {
-    console.log(`Error rendering story for ${context?.title} ${context?.name}`);
-  }, [context?.title, context?.name]);
+  const onError = useCallback(
+    ({ name, message, stack }: Error) => {
+      console.log(`Error rendering story for ${context?.title} ${context?.name}`);
+      // Storybook can't see errors that React catches here, so report them like its web renderer does.
+      addons.getChannel().emit(STORY_THREW_EXCEPTION, { name, message, stack });
+    },
+    [context?.title, context?.name]
+  );
 
   if (context && context.unboundStoryFn) {
     const { unboundStoryFn: StoryComponent } = context;

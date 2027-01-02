@@ -44,6 +44,7 @@ export default defineConfig((options) => {
       'src/repack/withStorybook.ts',
       'src/stub.tsx',
       'src/node.ts',
+      'src/cli/index.ts',
       'src/controls/index.ts',
     ],
     format: ['cjs'],
