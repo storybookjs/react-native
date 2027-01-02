@@ -73,6 +73,10 @@ To start the dev server without opening a simulator or emulator, add a `storyboo
 "storybook": "cross-env STORYBOOK_ENABLED=true expo start"
 ```
 
+:::note[storybook.lock]
+Storybook creates a `storybook.lock` file in your config folder (for example `.rnstorybook`). Commit it and don't edit it by hand. It records what the Storybook CLI has set up in your project. It isn't a dependency lockfile, so it doesn't need to match the version in your `package.json`.
+:::
+
 :::tip[Bundler configuration]
 The CLI automatically wraps your `metro.config.js` with `withStorybook`. If you need to customize this — for example to chain it with other wrappers like `withNativeWind` — see [Metro Configuration](../configuration/metro-configuration.md) or [Manual Setup](./manual-setup.md).
 :::
