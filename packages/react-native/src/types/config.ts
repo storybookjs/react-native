@@ -20,6 +20,12 @@ export type Features = {
    * @default true
    */
   ondeviceControls?: boolean;
+  /**
+   * The built-in on-device Toolbars panel, which sets the globals of the `globalTypes` that have a
+   * `toolbar`. It's shown when the project defines one; set to `false` to disable it.
+   * @default true
+   */
+  ondeviceToolbars?: boolean;
 };
 
 type Addon = string | { name: string; options?: Record<string, any> };

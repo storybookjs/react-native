@@ -87,9 +87,17 @@ const preview: Preview = {
     my_param: 'anything',
   },
 
-  // Initially selected background
+  // Globals you can switch in the Toolbars panel
+  globalTypes: {
+    theme: {
+      toolbar: { title: 'Theme', items: ['light', 'dark'] },
+    },
+  },
+
+  // Initially selected background and theme
   initialGlobals: {
     backgrounds: { value: 'light' },
+    theme: 'light',
   },
 };
 
@@ -105,6 +113,8 @@ These parameters can be overwritten per story.
 - `parameters.storybookUIVisibility`: Controls UI visibility (`'visible'` | `'hidden'`)
 - `parameters.layout`: Controls story container layout (`'fullscreen'` | `'centered'` | `'padded'`)
 - `parameters.backgrounds`: Built-in Backgrounds panel options (see [Backgrounds](./backgrounds.md))
+
+Global types with a `toolbar` are listed in the built-in Toolbars panel, where you can switch their value for every story (see [Toolbars and globals](./toolbars.md)).
 
 ## index.tsx
 

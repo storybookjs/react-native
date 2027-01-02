@@ -289,8 +289,11 @@ setProjectAnnotations(previewAnnotations);
 | Controls    | Built into `@storybook/react-native` | Edit props interactively   |
 | Actions     | Built into `@storybook/react-native` | Log component interactions |
 | Backgrounds | Built into `@storybook/react-native` | Change story backgrounds   |
+| Toolbars    | Built into `@storybook/react-native` | Switch globals             |
 | Notes       | `@storybook/addon-ondevice-notes`    | Add markdown documentation |
 
 Backgrounds are on by default (`features.ondeviceBackgrounds: false` turns them off). Configure them with `parameters.backgrounds.options` and `initialGlobals.backgrounds`, and lock a story with `globals: { backgrounds: { value: 'dark' } }`. `@storybook/addon-ondevice-backgrounds` is deprecated; don't add it to new projects.
 
 Controls are on by default too (`features.ondeviceControls: false` turns them off). Don't install `@storybook/addon-ondevice-controls` or list it in `deviceAddons`; it's a deprecated no-op stub. The native date picker and slider (`@react-native-community/datetimepicker`, `@react-native-community/slider`) are optional, with JavaScript fallbacks.
+
+The Toolbars panel shows the `globalTypes` in `.rnstorybook/preview.tsx` that have a `toolbar` (`toolbar: { title: 'Theme', items: ['light', 'dark'] }`) and appears when the project defines one (`features.ondeviceToolbars: false` turns it off). Read the selected value from `globals` in a decorator, set the starting value with `initialGlobals`, and lock a story with `globals: { theme: 'dark' }`.
