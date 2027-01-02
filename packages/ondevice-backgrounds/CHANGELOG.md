@@ -1,5 +1,11 @@
 # @storybook/addon-ondevice-backgrounds
 
+## 11.1.0
+
+### Minor Changes
+
+- [#1004](https://github.com/storybookjs/react-native/pull/1004) [`dc5de30`](https://github.com/storybookjs/react-native/commit/dc5de30ee712bbe99fcfdc7c53c4bda9320c9e46) Thanks [@dannyhw](https://github.com/dannyhw)! - Update to Storybook 11.1. `@storybook/react-native` and the UI packages now require `storybook` 11.1.0 or later, matching `@storybook/react` 11.1. TypeScript 7.1 is supported; if you use `babel-plugin-react-docgen-typescript`, install TypeScript 6 alongside it as described in the docs.
+
 ## 11.0.1
 
 ### Patch Changes

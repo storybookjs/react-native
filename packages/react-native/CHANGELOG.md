@@ -1,5 +1,22 @@
 # @storybook/react-native
 
+## 11.1.0
+
+### Minor Changes
+
+- [#1004](https://github.com/storybookjs/react-native/pull/1004) [`dc5de30`](https://github.com/storybookjs/react-native/commit/dc5de30ee712bbe99fcfdc7c53c4bda9320c9e46) Thanks [@dannyhw](https://github.com/dannyhw)! - Update to Storybook 11.1. `@storybook/react-native` and the UI packages now require `storybook` 11.1.0 or later, matching `@storybook/react` 11.1. TypeScript 7.1 is supported; if you use `babel-plugin-react-docgen-typescript`, install TypeScript 6 alongside it as described in the docs.
+
+### Patch Changes
+
+- [#1011](https://github.com/storybookjs/react-native/pull/1011) [`abba9da`](https://github.com/storybookjs/react-native/commit/abba9da2020d42bfe8db198520d4cbe6a3d0f0fc) Thanks [@dannyhw](https://github.com/dannyhw)! - Fix a type error when passing your Metro config to `withStorybook` in a TypeScript `metro.config.ts`. The package now uses the Metro types from your project instead of a bundled copy, through an optional `metro-config` peer dependency.
+
+- [#1007](https://github.com/storybookjs/react-native/pull/1007) [`8cccb02`](https://github.com/storybookjs/react-native/commit/8cccb026a12aea5253fc20f73d963ba7d843e96d) Thanks [@dannyhw](https://github.com/dannyhw)! - Update runtime dependencies, including `glob` 15 and `ws` 8.23.4 for their security fixes.
+
+- Updated dependencies [[`dc5de30`](https://github.com/storybookjs/react-native/commit/dc5de30ee712bbe99fcfdc7c53c4bda9320c9e46), [`8cccb02`](https://github.com/storybookjs/react-native/commit/8cccb026a12aea5253fc20f73d963ba7d843e96d)]:
+  - @storybook/react-native-ui@11.1.0
+  - @storybook/react-native-ui-common@11.1.0
+  - @storybook/react-native-theming@11.1.0
+
 ## 11.0.1
 
 ### Patch Changes
