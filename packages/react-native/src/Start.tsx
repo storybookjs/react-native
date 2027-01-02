@@ -20,6 +20,7 @@ import type {
 } from 'storybook/internal/types';
 import { View } from './View';
 import { prepareStories, type ReactNativeOptions } from './prepareStories';
+import { loadStoryIndex } from './serverIndex';
 import { getProjectTags } from './storyTags';
 export { prepareStories, type ReactNativeOptions } from './prepareStories';
 
@@ -80,6 +81,17 @@ type TeardownRenderArgs = Parameters<PreviewWithSelection<ReactRenderer>['teardo
 class ReactNativePreview extends PreviewWithSelection<ReactRenderer> {
   private renderSelectionQueue: Promise<unknown> = Promise.resolve();
 
+  /**
+   * Runs once the preview has taken a new story index, when the view shows the stories of each
+   * index it takes rather than only the bundle's (see `start`).
+   */
+  afterStoryIndexChanged?: () => Promise<void>;
+
+  async onStoryIndexChanged() {
+    await super.onStoryIndexChanged();
+    await this.afterStoryIndexChanged?.();
+  }
+
   protected renderSelection(options?: { persistedArgs?: Args }): Promise<void> {
     const run = this.renderSelectionQueue.then(() => super.renderSelection(options));
     this.renderSelectionQueue = run.catch(() => {});
@@ -125,6 +137,13 @@ export function start({
     storySorts,
     projectTags: getProjectTags(annotations),
   });
+
+  // Storybook's open services, which `features.docgenServer` turns on, need `structuredClone` and
+  // `crypto.getRandomValues`, which Hermes doesn't have.
+  if (globalThis.FEATURES?.docgenServer) {
+    const { installOpenServicePolyfills } = require('./openServicePolyfills');
+    installOpenServicePolyfills();
+  }
 
   // const channel = createBrowserChannel({ page: 'preview' });
   const channel = new Channel({});
@@ -187,7 +206,7 @@ export function start({
   > =>
     composeConfigs<ReactRenderer>([getReactNativeProjectAnnotations(() => view), ...annotations]);
 
-  const preview: PreviewWithSelection<ReactRenderer> = new ReactNativePreview(
+  const preview = new ReactNativePreview(
     async (importPath: string) => importMap[importPath],
     getProjectAnnotationsInitial,
     selectionStore,
@@ -208,10 +227,29 @@ export function start({
 
   view._storyIndex = index;
 
-  preview.getStoryIndexFromServer = async () => view._storyIndex;
+  if (globalThis.FEATURES?.docgenServer) {
+    // Like Storybook's web preview, the preview takes the server's index, which the server's
+    // services read too, and takes it again when the server emits `STORY_INDEX_INVALIDATED`. The
+    // view sets `_serverIndexUrl` once it connects to the channel server.
+    view._bundledStories = { index, importMap, storySorts };
+    preview.getStoryIndexFromServer = async () => {
+      view._storyIndex = await loadStoryIndex({
+        serverIndexUrl: view._serverIndexUrl,
+        bundled: view._bundledStories ?? { index, importMap, storySorts },
+      });
+      return view._storyIndex;
+    };
+    preview.afterStoryIndexChanged = () => refreshView(view);
+  } else {
+    preview.getStoryIndexFromServer = async () => view._storyIndex;
+  }
 
   return view;
 }
+
+/** Prepares the stories of the view's index and renders the view again, so it lists them. */
+const refreshView = (view: View) =>
+  view.createPreparedStoryMapping().then(() => view._forceRerender());
 
 export function updateView(
   viewInstance: View,
@@ -239,7 +277,16 @@ export function updateView(
   });
 
   viewInstance._storyIndex = index;
-  viewInstance._preview.onStoryIndexChanged().then(() => {
-    viewInstance.createPreparedStoryMapping().then(() => viewInstance._forceRerender());
+
+  if (viewInstance._bundledStories) {
+    viewInstance._bundledStories = { index, importMap, storySorts };
+  }
+
+  const preview = viewInstance._preview as ReactNativePreview;
+  preview.onStoryIndexChanged().then(() => {
+    // With `afterStoryIndexChanged` the preview refreshes the view itself.
+    if (!preview.afterStoryIndexChanged) {
+      return refreshView(viewInstance);
+    }
   });
 }
