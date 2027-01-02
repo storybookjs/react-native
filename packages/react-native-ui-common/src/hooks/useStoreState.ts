@@ -19,11 +19,18 @@ export const useStoreBooleanState = (
     });
   }, [key, storage, defaultValue]);
 
-  useEffect(() => {
-    storage.setItem(key, val.toString());
-  }, [key, storage, val]);
+  const setAndStore = useCallback(
+    (value: SetStateAction<boolean>) => {
+      setVal((prev) => {
+        const next = typeof value === 'function' ? value(prev) : value;
+        storage.setItem(key, next.toString());
+        return next;
+      });
+    },
+    [key, storage]
+  );
 
-  return [val, setVal];
+  return [val, setAndStore];
 };
 
 export const useStoreNumberState = (
